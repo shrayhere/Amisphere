@@ -17,6 +17,7 @@ const TeacherDashboard = () => {
         addExam,
         updateExam,
         deleteExam,
+        publishExams,
         sendHODRequest
     } = useData();
     const navigate = useNavigate();
@@ -124,7 +125,7 @@ const TeacherDashboard = () => {
                         </div>
                     </div>
 
-                    <ExamSchedule exams={data.examSchedule || []} isPublished={data.examPublished} onSave={updateExam} onAdd={addExam} onDelete={deleteExam} />
+                    <ExamSchedule exams={data.examSchedule || []} isPublished={data.examPublished} onPublish={publishExams} onSave={updateExam} onAdd={addExam} onDelete={deleteExam} />
                 </div>
 
                 {/* Sidebar Mock Calendar */}

@@ -14,7 +14,7 @@ const HODApprovals = () => {
     const [selectedRequest, setSelectedRequest] = useState(null);
     const [comment, setComment] = useState('');
 
-    const escalatedRequests = data.requests.filter(r => r.status.includes('HOD'));
+    const escalatedRequests = data.requests.filter(r => r.status.includes('HOD') || Boolean(r.hodComment));
 
     const handleFinalApprove = () => {
         if (selectedRequest) {
@@ -71,10 +71,16 @@ const HODApprovals = () => {
                                 <p className="text-sm text-text-secondary mb-3 p-3 bg-dark-800 rounded-lg">
                                     {req.content}
                                 </p>
-                                {req.comment && (
+                                {req.teacherComment && (
                                     <div className="bg-accent-blue/10 border border-accent-blue/30 rounded-lg p-3 mb-3">
                                         <p className="text-xs font-semibold text-accent-blue mb-1">Faculty Comment:</p>
-                                        <p className="text-sm text-text-secondary">{req.comment}</p>
+                                        <p className="text-sm text-text-secondary">{req.teacherComment}</p>
+                                    </div>
+                                )}
+                                {req.hodComment && (
+                                    <div className="bg-dark-700 rounded-lg p-3 mb-3 border border-accent-gold/20">
+                                        <p className="text-xs font-semibold text-accent-gold mb-1">HOD Decision:</p>
+                                        <p className="text-sm text-text-secondary">{req.hodComment}</p>
                                     </div>
                                 )}
                                 <div className="flex items-center justify-between">
@@ -106,10 +112,10 @@ const HODApprovals = () => {
                             <h4 className="font-semibold text-text-primary mb-1">{selectedRequest.fromName}</h4>
                             <p className="text-sm text-text-muted mb-3">{selectedRequest.type}</p>
                             <p className="text-sm text-text-secondary">{selectedRequest.content}</p>
-                            {selectedRequest.comment && (
+                            {selectedRequest.teacherComment && (
                                 <div className="mt-3 pt-3 border-t border-dark-700">
                                     <p className="text-xs font-semibold text-text-secondary mb-1">Faculty Comment:</p>
-                                    <p className="text-sm text-text-muted">{selectedRequest.comment}</p>
+                                    <p className="text-sm text-text-muted">{selectedRequest.teacherComment}</p>
                                 </div>
                             )}
                         </div>

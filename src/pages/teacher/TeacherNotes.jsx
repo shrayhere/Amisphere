@@ -177,7 +177,7 @@ const TeacherNotes = () => {
                                         {!note.isPublished && (
                                             <button
                                                 onClick={() => publishNote(note.id)}
-                                                className="text-xs bg-black text-white px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition hover:bg-neutral-800"
+                                                className="text-xs bg-black text-white px-3 py-1.5 rounded-lg opacity-90 group-hover:opacity-100 transition hover:bg-neutral-800"
                                             >
                                                 Publish
                                             </button>

@@ -10,6 +10,7 @@ import StudentDashboard from './pages/student/StudentDashboard';
 import StudentAttendance from './pages/student/StudentAttendance';
 import StudentFees from './pages/student/StudentFees';
 import StudentCourses from './pages/student/StudentCourses';
+import StudentNotes from './pages/student/StudentNotes';
 import StudentExams from './pages/student/StudentExams';
 import StudentSupport from './pages/student/StudentSupport';
 import StudentProfile from './pages/student/StudentProfile';
@@ -28,7 +29,7 @@ import HODDashboard from './pages/hod/HODDashboard';
 import HODTeachers from './pages/hod/HODTeachers';
 import HODApprovals from './pages/hod/HODApprovals';
 import HODProfile from './pages/hod/HODProfile';
-import { FaHome, FaCalendarCheck, FaMoneyBillWave, FaBook, FaEdit, FaHeadset, FaChalkboardTeacher, FaUsers } from 'react-icons/fa';
+import { FaHome, FaCalendarCheck, FaMoneyBillWave, FaBook, FaStickyNote, FaEdit, FaHeadset, FaChalkboardTeacher, FaUsers } from 'react-icons/fa';
 
 // Placeholder Pages for sections not fully implemented yet
 const Page = ({ title }) => (
@@ -53,6 +54,7 @@ const MENUS = {
         { path: '/student/attendance', label: 'Attendance', icon: <FaCalendarCheck /> },
         { path: '/student/fees', label: 'Fees', icon: <FaMoneyBillWave /> },
         { path: '/student/courses', label: 'Courses', icon: <FaBook /> },
+        { path: '/student/notes', label: 'Notes', icon: <FaStickyNote /> },
         { path: '/student/exams', label: 'Exams', icon: <FaEdit /> },
         { path: '/student/support', label: 'Support & Request', icon: <FaHeadset /> },
     ],
@@ -86,6 +88,7 @@ const App = () => {
                         <Route path="attendance" element={<StudentAttendance />} />
                         <Route path="fees" element={<StudentFees />} />
                         <Route path="courses" element={<StudentCourses />} />
+                        <Route path="notes" element={<StudentNotes />} />
                         <Route path="exams" element={<StudentExams />} />
                         <Route path="support" element={<StudentSupport />} />
                         <Route path="profile" element={<StudentProfile />} />
@@ -123,7 +126,7 @@ const App = () => {
                     </Route>
 
                 </Routes>
-                <ToastContainer position="bottom-right" theme="dark" autoClose={3000} />
+                <ToastContainer position="top-right" theme="dark" autoClose={3000} />
             </AuthProvider>
         </DataProvider>
     );

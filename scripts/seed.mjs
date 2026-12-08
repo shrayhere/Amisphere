@@ -76,7 +76,7 @@ const USERS = [
         semester: '4th',
         batch: '2024-2027',
         class_id: i < 5 ? 'C1' : 'C2',
-        subjects: ['Java Programming', 'Web Technologies', 'Data Structures', 'Communication Skills']
+        subjects: ['Data Structures', 'Web Dev', 'Java Programming', 'Web Technologies', 'Python', 'Networking', 'Communication Skills']
     }))
 ];
 

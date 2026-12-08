@@ -8,6 +8,7 @@ export const useData = () => useContext(DataContext);
 
 const EMPTY_DATA = {
     users: [],
+    classes: [],
     requests: [],
     examSchedule: [],
     examPublished: false,
@@ -15,6 +16,7 @@ const EMPTY_DATA = {
     teacherData: {},
     attendanceRegisters: {},
     notices: [],
+    notes: [],
     marks: {},
     hodRequests: [],
     timetable: []
@@ -278,10 +280,13 @@ export const DataProvider = ({ children }) => {
 
             const requests = requestRows.map((r) => {
                 const stu = profileByUid.get(r.student_id);
+                const teacher = r.teacher_id ? profileByUid.get(r.teacher_id) : null;
                 return {
                     id: r.id,
                     fromId: stu?.login_id || r.student_id,
                     fromName: stu?.full_name || 'Student',
+                    teacherId: teacher?.login_id || null,
+                    teacherName: teacher?.full_name || 'Faculty',
                     toRole: 'teacher',
                     type: r.type,
                     content: r.message,
@@ -312,7 +317,16 @@ export const DataProvider = ({ children }) => {
                 room: t.room
             }));
 
-            // Build studentData per student profile
+            const gradeFromPct = (pct) => {
+                if (pct >= 90) return 'A+';
+                if (pct >= 80) return 'A';
+                if (pct >= 70) return 'B+';
+                if (pct >= 60) return 'B';
+                if (pct >= 50) return 'C';
+                return 'F';
+            };
+
+            // Build studentData per student profile from live Supabase tables
             const studentData = {};
             profiles
                 .filter((p) => p.role === 'student')
@@ -329,14 +343,6 @@ export const DataProvider = ({ children }) => {
                         attendanceBySubject[subj].total += 1;
                         if (row.status === 'Present') {
                             attendanceBySubject[subj].present += 1;
-                        }
-                    }
-
-                    // Ensure the student's enrolled class subject shows up even before attendance is marked
-                    if (stu.class_id && classById.has(stu.class_id)) {
-                        const clsSubj = classById.get(stu.class_id).subject;
-                        if (!attendanceBySubject[clsSubj]) {
-                            attendanceBySubject[clsSubj] = { present: 0, total: 0, percentage: 0 };
                         }
                     }
 
@@ -361,15 +367,38 @@ export const DataProvider = ({ children }) => {
                         ]
                         : [];
 
+                    // Real marks entered by teachers in the `marks` table (out of 50 in MarksTab)
+                    const stuMarkRows = markRows.filter((m) => m.student_id === stu.id);
+                    const realResults = stuMarkRows.map((m) => {
+                        const maxMarks = 50;
+                        const numericMarks = Number(m.marks);
+                        const pct = (numericMarks / maxMarks) * 100;
+                        return {
+                            id: m.id,
+                            semester: m.exam_id,
+                            subject: classById.get(m.class_id)?.subject || m.class_id,
+                            marks: numericMarks,
+                            maxMarks,
+                            grade: gradeFromPct(pct),
+                            credits: 4
+                        };
+                    });
+
+                    const computedCgpa = realResults.length > 0
+                        ? Number((realResults.reduce((sum, r) => sum + (r.marks / r.maxMarks) * 10, 0) / realResults.length).toFixed(2))
+                        : null;
+
                     studentData[stu.login_id] = {
                         course: stu.course || 'Diploma in CS',
                         semester: stu.semester || '4th',
+                        classId: stu.class_id || null,
+                        subjects: stu.subjects || [],
                         attendance: attendanceBySubject,
                         courses,
                         exams: {
                             upcoming: examSchedule.filter((e) => e.is_published),
-                            results: deco.results,
-                            cgpa: deco.cgpa,
+                            results: realResults,
+                            cgpa: computedCgpa,
                             cgpaHistory: deco.cgpaHistory
                         },
                         fees: deco.fees,
@@ -408,6 +437,14 @@ export const DataProvider = ({ children }) => {
 
             setData({
                 users,
+                classes: classes.map((c) => ({
+                    id: c.id,
+                    name: c.name,
+                    subject: c.subject,
+                    scheduleTime: c.schedule_time,
+                    room: c.room,
+                    teacherId: profileByUid.get(c.teacher_id)?.login_id || c.teacher_id
+                })),
                 requests,
                 examSchedule,
                 examPublished,
@@ -415,6 +452,7 @@ export const DataProvider = ({ children }) => {
                 teacherData,
                 attendanceRegisters,
                 notices,
+                notes,
                 marks,
                 hodRequests,
                 timetable
@@ -449,6 +487,47 @@ export const DataProvider = ({ children }) => {
     useEffect(() => {
         loadData(false);
 
+        let syncTimer = null;
+        const scheduleSync = () => {
+            if (syncTimer) clearTimeout(syncTimer);
+            syncTimer = setTimeout(() => {
+                loadData(false);
+            }, 250);
+        };
+
+        // Supabase Realtime listener across campus tables
+        const realtimeTables = [
+            'attendance',
+            'notices',
+            'notes',
+            'marks',
+            'exams',
+            'requests',
+            'hod_requests',
+            'timetable',
+            'classes'
+        ];
+
+        const channel = supabase.channel('amisphere-live');
+        realtimeTables.forEach((table) => {
+            channel.on(
+                'postgres_changes',
+                { event: '*', schema: 'public', table },
+                scheduleSync
+            );
+        });
+        channel.subscribe();
+
+        // Fallback refetch on window focus / tab visibility for instant cross-tab updates
+        const handleFocus = () => loadData(false);
+        const handleVisibility = () => {
+            if (document.visibilityState === 'visible') {
+                loadData(false);
+            }
+        };
+        window.addEventListener('focus', handleFocus);
+        document.addEventListener('visibilitychange', handleVisibility);
+
         const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
             if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
                 loadData(false);
@@ -457,7 +536,13 @@ export const DataProvider = ({ children }) => {
             }
         });
 
-        return () => subscription.unsubscribe();
+        return () => {
+            if (syncTimer) clearTimeout(syncTimer);
+            supabase.removeChannel(channel);
+            window.removeEventListener('focus', handleFocus);
+            document.removeEventListener('visibilitychange', handleVisibility);
+            subscription.unsubscribe();
+        };
     }, [loadData]);
 
     const runMutation = async (pendingMsg, successMsg, fn) => {

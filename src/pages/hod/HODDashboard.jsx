@@ -4,18 +4,43 @@ import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { StatCard } from '../../components/StatCard';
 import ExamSchedule from '../../components/ExamSchedule';
-import { FaUserGraduate, FaChalkboardTeacher, FaClipboardList, FaArrowRight, FaChartLine } from 'react-icons/fa';
+import { FaUserGraduate, FaChalkboardTeacher, FaClipboardList, FaArrowRight, FaChartLine, FaCalendarCheck, FaExclamationTriangle, FaBullhorn } from 'react-icons/fa';
+
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 const HODDashboard = () => {
     const { user } = useAuth();
     const { data, addExam, updateExam, deleteExam, publishExams } = useData();
     const navigate = useNavigate();
 
-    const pendingApprovals = data.requests.filter(r => r.status === 'Pending HOD').length;
-    // For demo, assume HOD manages all CSE students/teachers.
-    // In real app, filter by user.department
     const deptTeachers = data.users.filter(u => u.role === 'teacher' && u.department === user.department);
+    const allTeachers = deptTeachers.length > 0 ? deptTeachers : data.users.filter(u => u.role === 'teacher');
     const deptStudents = data.users.filter(u => u.role === 'student');
+
+    // Compute department average attendance % and students below 75% from Supabase `attendance`
+    let totalPresent = 0;
+    let totalHeld = 0;
+    let studentsBelow75 = 0;
+    deptStudents.forEach((stu) => {
+        const att = data.studentData?.[stu.id]?.attendance || {};
+        const entries = Object.values(att).filter(a => (a?.total || 0) > 0);
+        const stuPresent = entries.reduce((s, a) => s + a.present, 0);
+        const stuTotal = entries.reduce((s, a) => s + a.total, 0);
+        totalPresent += stuPresent;
+        totalHeld += stuTotal;
+        if (stuTotal > 0 && Math.round((stuPresent / stuTotal) * 100) < 75) {
+            studentsBelow75 += 1;
+        }
+    });
+    const deptAvgAttendance = totalHeld > 0 ? Math.round((totalPresent / totalHeld) * 100) : null;
+
+    // Pending requests (student->teacher/HOD + teacher->HOD)
+    const pendingRequests = (data.requests || []).filter(r => r.status.includes('Pending')).length
+        + (data.hodRequests || []).filter(r => (r.status || '').toLowerCase() === 'pending').length;
+
+    // Notices posted within the past 7 days
+    const nowMs = Date.now();
+    const noticesThisWeek = (data.notices || []).filter(n => (nowMs - new Date(n.date).getTime()) <= SEVEN_DAYS_MS).length;
 
     return (
         <div className="space-y-8">
@@ -46,18 +71,44 @@ const HODDashboard = () => {
                     >
                         <StatCard
                             title="Faculty Members"
-                            value={deptTeachers.length}
+                            value={allTeachers.length}
                             icon={FaChalkboardTeacher}
                             iconBgColor="bg-purple-100"
                             iconColor="text-purple-600"
                         />
                     </div>
+                    <div
+                        onClick={() => navigate('/hod/approvals')}
+                        className="cursor-pointer transition-transform hover:-translate-y-1 block"
+                    >
+                        <StatCard
+                            title="Pending Requests"
+                            value={pendingRequests}
+                            icon={FaClipboardList}
+                            iconBgColor="bg-orange-100"
+                            iconColor="text-orange-600"
+                        />
+                    </div>
                     <StatCard
-                        title="Pending Approvals"
-                        value={pendingApprovals}
-                        icon={FaClipboardList}
-                        iconBgColor="bg-orange-100"
-                        iconColor="text-orange-600"
+                        title="Dept. Avg Attendance"
+                        value={deptAvgAttendance !== null ? `${deptAvgAttendance}%` : 'No data'}
+                        icon={FaCalendarCheck}
+                        iconBgColor="bg-emerald-100"
+                        iconColor="text-emerald-600"
+                    />
+                    <StatCard
+                        title="Students Below 75%"
+                        value={studentsBelow75}
+                        icon={FaExclamationTriangle}
+                        iconBgColor={studentsBelow75 > 0 ? 'bg-red-100' : 'bg-green-100'}
+                        iconColor={studentsBelow75 > 0 ? 'text-red-600' : 'text-green-600'}
+                    />
+                    <StatCard
+                        title="Notices This Week"
+                        value={noticesThisWeek}
+                        icon={FaBullhorn}
+                        iconBgColor="bg-indigo-100"
+                        iconColor="text-indigo-600"
                     />
                 </div>
             </div>
@@ -87,10 +138,12 @@ const HODDashboard = () => {
                         <div>
                             <div className="flex justify-between text-sm mb-2">
                                 <span className="text-neutral-500">Attendance Rate</span>
-                                <span className="font-bold text-neutral-800">92%</span>
+                                <span className="font-bold text-neutral-800">
+                                    {deptAvgAttendance !== null ? `${deptAvgAttendance}%` : 'No classes marked yet'}
+                                </span>
                             </div>
                             <div className="w-full bg-neutral-100 h-2.5 rounded-full overflow-hidden">
-                                <div className="bg-emerald-500 h-full rounded-full" style={{ width: '92%' }}></div>
+                                <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${deptAvgAttendance ?? 0}%` }}></div>
                             </div>
                         </div>
                         <div>

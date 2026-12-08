@@ -128,8 +128,12 @@ const AttendanceTab = ({ classId, date, setDate, initialData, onSave, students }
     );
 };
 
-const MarksTab = ({ classId, students, onSave }) => {
-    const [marks, setMarks] = useState({});
+const MarksTab = ({ classId, students, initialMarks, onSave }) => {
+    const [marks, setMarks] = useState(initialMarks || {});
+
+    useEffect(() => {
+        setMarks(initialMarks || {});
+    }, [initialMarks]);
 
     const handleMarkChange = (studentId, value) => {
         setMarks(prev => ({ ...prev, [studentId]: value }));
@@ -334,6 +338,7 @@ const TeacherClassDetail = () => {
                     <MarksTab
                         classId={selectedClass.id}
                         students={selectedClassStudents}
+                        initialMarks={data.marks?.[selectedClass.id]?.['Internal-Assessment-1']}
                         onSave={updateMarks}
                     />
                 )}

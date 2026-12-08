@@ -64,8 +64,8 @@ const ExamSchedule = ({ exams = [], isPublished, onPublish, onSave, onDelete, on
                 </div>
 
                 <div className="flex gap-2">
-                    {/* HOD Publish Action */}
-                    {isHOD && !isPublished && (
+                    {/* HOD / Teacher Publish Action */}
+                    {canEdit && onPublish && !isPublished && (
                         <button
                             onClick={onPublish}
                             className="flex items-center gap-2 px-4 py-1.5 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 shadow-lg shadow-green-200 transition-all"

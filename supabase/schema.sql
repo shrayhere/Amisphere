@@ -290,7 +290,7 @@ CREATE POLICY "Read notices by role"
         )
         OR (
             public.get_my_role() = 'student'
-            AND public.get_my_class_id() = ANY(notices.target_classes)
+            AND (public.get_my_class_id() = ANY(notices.target_classes) OR 'ALL' = ANY(notices.target_classes))
         )
     );
 
@@ -532,3 +532,22 @@ CREATE POLICY "Teachers and HOD write timetable"
             )
         )
     );
+
+-- ============================================================================
+-- Enable Supabase Realtime publication for live cross-session updates
+-- ============================================================================
+DO $$
+DECLARE
+    tbl text;
+BEGIN
+    FOREACH tbl IN ARRAY ARRAY[
+        'attendance', 'notices', 'notes', 'marks', 'exams', 'requests', 'hod_requests', 'timetable', 'classes'
+    ]
+    LOOP
+        BEGIN
+            EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', tbl);
+        EXCEPTION WHEN duplicate_object THEN
+            NULL;
+        END;
+    END LOOP;
+END $$;

@@ -30,7 +30,7 @@ const StudentExams = () => {
                 </div>
                 <div className="text-center px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl text-white">
                     <p className="text-sm opacity-90">Current CGPA</p>
-                    <p className="text-3xl font-bold">{exams.cgpa}</p>
+                    <p className="text-3xl font-bold">{exams.cgpa ?? 'N/A'}</p>
                     <div className="flex items-center justify-center gap-1 mt-1">
                         <FaTrophy className="text-yellow-300" />
                         <span className="text-xs">on 10.0 scale</span>
@@ -98,7 +98,7 @@ const StudentExams = () => {
                                     <TableRow key={idx}>
                                         <TableCell>{result.semester}</TableCell>
                                         <TableCell className="font-medium">{result.subject}</TableCell>
-                                        <TableCell className="font-semibold">{result.marks}/100</TableCell>
+                                        <TableCell className="font-semibold">{result.marks}/{result.maxMarks || 100}</TableCell>
                                         <TableCell>
                                             <Badge variant={getGradeVariant(result.grade)}>
                                                 {result.grade}

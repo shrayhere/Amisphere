@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { StatCard } from '../../components/StatCard';
@@ -7,11 +7,15 @@ import CGPAChart from '../../components/CGPAChart';
 import AttendanceCircle from '../../components/AttendanceCircle';
 import CalendarView from '../../components/CalendarView';
 import ExamSchedule from '../../components/ExamSchedule';
-import { FaBookOpen, FaCalendarCheck, FaMoneyBillWave, FaTrophy, FaChalkboardTeacher, FaSun } from 'react-icons/fa';
+import { FaBookOpen, FaCalendarCheck, FaMoneyBillWave, FaTrophy, FaChalkboardTeacher, FaSun, FaBullhorn } from 'react-icons/fa';
+import { format } from 'date-fns';
+
+const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
 const StudentDashboard = () => {
     const { user } = useAuth();
     const { data } = useData();
+    const [showAllNotices, setShowAllNotices] = useState(false);
 
     const studentData = data.studentData?.[user.id] || {};
     const attendance = studentData.attendance || {};
@@ -21,10 +25,22 @@ const StudentDashboard = () => {
     const facultyGuide = studentData.facultyGuide || {};
     const summerSemester = studentData.summerSemester || {};
 
-    // Calculate overall attendance percentage
-    const attendanceValues = Object.values(attendance);
+    // Calculate overall attendance from real `attendance` rows
+    const attendanceValues = Object.values(attendance).filter(s => (s?.total || 0) > 0);
     const totalPresent = attendanceValues.reduce((sum, s) => sum + s.present, 0);
     const totalClasses = attendanceValues.reduce((sum, s) => sum + s.total, 0);
+    const hasLowSubjectAttendance = attendanceValues.some(s => s.percentage < 75);
+
+    // Notices targeted at the student's class, newest first
+    const classNotices = (data.notices || [])
+        .filter(n =>
+            !user.classId
+            || n.targetClasses?.includes(user.classId)
+            || n.targetClasses?.includes('ALL')
+        )
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+    const displayedNotices = showAllNotices ? classNotices : classNotices.slice(0, 5);
+    const isRecentNotice = (dateStr) => (Date.now() - new Date(dateStr).getTime()) <= THREE_DAYS_MS;
 
     return (
         <div className="space-y-8 pb-10">
@@ -59,7 +75,15 @@ const StudentDashboard = () => {
 
                 {/* Attendance Circular */}
                 <div className="bg-white rounded-xl shadow-sm border border-neutral-100 h-full">
-                    <AttendanceCircle present={totalPresent} total={totalClasses} />
+                    {totalClasses > 0 ? (
+                        <AttendanceCircle present={totalPresent} total={totalClasses} />
+                    ) : (
+                        <div className="p-4 h-full flex flex-col items-center justify-center text-center">
+                            <FaCalendarCheck className="text-neutral-300 text-2xl mb-2" />
+                            <p className="text-sm font-semibold text-neutral-600">No classes marked yet</p>
+                            <p className="text-xs text-neutral-400 mt-1">Attendance updates when faculty marks a class.</p>
+                        </div>
+                    )}
                 </div>
 
                 <StatCard
@@ -78,9 +102,62 @@ const StudentDashboard = () => {
                 />
             </div>
 
+            {/* Below 75% Warning */}
+            {totalClasses > 0 && hasLowSubjectAttendance && (
+                <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 font-medium">
+                    Warning: One or more of your subjects is below the 75% attendance requirement.
+                </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Main Content Column (2/3) */}
                 <div className="lg:col-span-2 space-y-8">
+
+                    {/* Class Notices */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
+                        <div className="p-6 border-b border-neutral-100 flex items-center justify-between bg-neutral-50/50">
+                            <h3 className="font-bold text-lg text-neutral-800 flex items-center gap-2">
+                                <FaBullhorn className="text-indigo-600" /> Class Notices
+                            </h3>
+                            {classNotices.length > 0 && (
+                                <button
+                                    onClick={() => setShowAllNotices((prev) => !prev)}
+                                    className="text-xs font-semibold text-indigo-600 hover:underline"
+                                >
+                                    {showAllNotices ? 'Show latest 5' : `View all (${classNotices.length})`}
+                                </button>
+                            )}
+                        </div>
+                        <div className="p-6">
+                            {displayedNotices.length === 0 ? (
+                                <p className="text-sm text-neutral-400 italic text-center py-4">
+                                    No notices posted for your class yet.
+                                </p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {displayedNotices.map((notice) => (
+                                        <div key={notice.id} className="p-4 rounded-xl border border-neutral-100 bg-neutral-50/70">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="flex items-center gap-2">
+                                                    <h4 className="font-bold text-neutral-800 text-sm">{notice.title}</h4>
+                                                    {isRecentNotice(notice.date) && (
+                                                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-green-100 text-green-700">
+                                                            New
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <span className="text-xs text-neutral-400 whitespace-nowrap">
+                                                    {format(new Date(notice.date), 'MMM dd, yyyy')}
+                                                </span>
+                                            </div>
+                                            <p className="text-sm text-neutral-600 mt-1 whitespace-pre-wrap">{notice.content}</p>
+                                            <p className="text-[11px] text-neutral-400 mt-2">Posted by {notice.authorId}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
 
                     {/* Course Schedule / Timetable Preview */}
                     <CalendarView events={studentData.courses} />

@@ -20,6 +20,7 @@ const TeacherRequests = () => {
     const filteredRequests = teacherRequests.filter(r => {
         if (filter === 'All') return true;
         if (filter === 'Pending') return r.status.includes('Pending Teacher');
+        if (filter === 'Forwarded') return r.status === 'Pending HOD';
         if (filter === 'Approved') return r.status === 'Approved';
         if (filter === 'Rejected') return r.status === 'Rejected';
         return true;
@@ -27,7 +28,7 @@ const TeacherRequests = () => {
 
     const handleApprove = () => {
         if (selectedRequest) {
-            updateRequestStatus(selectedRequest.id, 'Approved', comment);
+            updateRequestStatus(selectedRequest.id, 'Approved', comment || 'Approved by faculty');
             setSelectedRequest(null);
             setComment('');
         }
@@ -35,7 +36,7 @@ const TeacherRequests = () => {
 
     const handleReject = () => {
         if (selectedRequest) {
-            updateRequestStatus(selectedRequest.id, 'Rejected', comment);
+            updateRequestStatus(selectedRequest.id, 'Rejected', comment || 'Rejected by faculty');
             setSelectedRequest(null);
             setComment('');
         }
@@ -58,8 +59,8 @@ const TeacherRequests = () => {
             </div>
 
             {/* Filters */}
-            <div className="flex gap-3">
-                {['Pending', 'Approved', 'Rejected', 'All'].map((f) => (
+            <div className="flex flex-wrap gap-3">
+                {['Pending', 'Forwarded', 'Approved', 'Rejected', 'All'].map((f) => (
                     <Button
                         key={f}
                         variant={filter === f ? 'primary' : 'outline'}
@@ -112,10 +113,16 @@ const TeacherRequests = () => {
                                         </Button>
                                     )}
                                 </div>
-                                {req.comment && (
+                                {req.teacherComment && (
                                     <div className="bg-dark-700 rounded-lg p-3 mt-3">
-                                        <p className="text-xs font-semibold text-text-secondary mb-1">Your Comment:</p>
-                                        <p className="text-sm text-text-muted">{req.comment}</p>
+                                        <p className="text-xs font-semibold text-text-secondary mb-1">Your Reply:</p>
+                                        <p className="text-sm text-text-muted">{req.teacherComment}</p>
+                                    </div>
+                                )}
+                                {req.hodComment && (
+                                    <div className="bg-dark-700 rounded-lg p-3 mt-2 border border-accent-gold/20">
+                                        <p className="text-xs font-semibold text-accent-gold mb-1">HOD Decision:</p>
+                                        <p className="text-sm text-text-muted">{req.hodComment}</p>
                                     </div>
                                 )}
                             </div>
