@@ -1,5 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import LoginPage from './pages/LoginPage';
@@ -121,6 +123,7 @@ const App = () => {
                     </Route>
 
                 </Routes>
+                <ToastContainer position="bottom-right" theme="dark" autoClose={3000} />
             </AuthProvider>
         </DataProvider>
     );

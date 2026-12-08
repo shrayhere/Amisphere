@@ -12,18 +12,24 @@ const LoginPage = () => {
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
     const [error, setError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
     const { login } = useAuth();
     const navigate = useNavigate();
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+        setSubmitting(true);
 
-        const success = login(userId, password, role);
-        if (success) {
-            navigate(`/${role}`);
-        } else {
-            setError('Invalid credentials. Please verify your ID and password.');
+        try {
+            const success = await login(userId, password, role);
+            if (success) {
+                navigate(`/${role}`);
+            } else {
+                setError('Invalid credentials. Please verify your ID and password.');
+            }
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -124,7 +130,7 @@ const LoginPage = () => {
                             <div className="grid grid-cols-3 gap-2">
                                 <button
                                     type="button"
-                                    onClick={() => handleAutoFill('student', 'DIP2024STU001', '123')}
+                                    onClick={() => handleAutoFill('student', 'DIP2024STU001', 'Amisphere@2026')}
                                     className={`flex flex-col items-center justify-center p-2 rounded-lg text-xs font-medium border transition-all duration-200 ${
                                         role === 'student' && userId === 'DIP2024STU001'
                                             ? 'bg-accent-gold/20 border-accent-gold text-accent-gold shadow-glow-gold-sm'
@@ -137,7 +143,7 @@ const LoginPage = () => {
 
                                 <button
                                     type="button"
-                                    onClick={() => handleAutoFill('teacher', 'FAC001', '123')}
+                                    onClick={() => handleAutoFill('teacher', 'FAC001', 'Amisphere@2026')}
                                     className={`flex flex-col items-center justify-center p-2 rounded-lg text-xs font-medium border transition-all duration-200 ${
                                         role === 'teacher' && userId === 'FAC001'
                                             ? 'bg-accent-gold/20 border-accent-gold text-accent-gold shadow-glow-gold-sm'
@@ -150,7 +156,7 @@ const LoginPage = () => {
 
                                 <button
                                     type="button"
-                                    onClick={() => handleAutoFill('hod', 'HOD001', '123')}
+                                    onClick={() => handleAutoFill('hod', 'HOD001', 'Amisphere@2026')}
                                     className={`flex flex-col items-center justify-center p-2 rounded-lg text-xs font-medium border transition-all duration-200 ${
                                         role === 'hod' && userId === 'HOD001'
                                             ? 'bg-accent-gold/20 border-accent-gold text-accent-gold shadow-glow-gold-sm'
@@ -234,8 +240,9 @@ const LoginPage = () => {
                                 variant="primary"
                                 size="lg"
                                 className="w-full"
+                                disabled={submitting}
                             >
-                                Access Dashboard
+                                {submitting ? 'Signing In...' : 'Access Dashboard'}
                             </Button>
                         </form>
 
