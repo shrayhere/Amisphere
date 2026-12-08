@@ -155,10 +155,13 @@ const TeacherDashboard = () => {
                     </div>
 
                     <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
-                        <div className="p-6 border-b border-neutral-100 bg-neutral-50/50">
+                        <div className="p-6 border-b border-neutral-100 bg-neutral-50/50 flex items-center justify-between">
                             <h3 className="font-bold text-lg text-neutral-800 flex items-center gap-2">
                                 <FaMoneyBillWave className="text-emerald-600" /> Salary
                             </h3>
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-500">
+                                Sample data
+                            </span>
                         </div>
                         <div className="p-6 text-center">
                             <p className="text-3xl font-bold text-emerald-700">₹{salary.total?.toLocaleString()}</p>

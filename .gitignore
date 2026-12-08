@@ -27,3 +27,5 @@ dist-ssr/
 # Antigravity artifacts
 .gemini/
 *.resolved
+
+.vercel

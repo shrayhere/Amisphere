@@ -48,7 +48,7 @@ const TeacherCalendar = () => {
     };
 
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 h-[calc(100vh-140px)]">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:h-[calc(100vh-140px)]">
             {/* Calendar Main */}
             <div className="lg:col-span-2 bg-white p-6 rounded-2xl border border-neutral-200 shadow-sm flex flex-col">
                 <div className="flex justify-between items-center mb-6">

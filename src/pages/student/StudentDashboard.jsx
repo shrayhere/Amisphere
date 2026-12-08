@@ -59,11 +59,14 @@ const StudentDashboard = () => {
             </div>
 
             {/* Stats Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 h-48">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:h-48">
                 {/* CGPA Graph */}
-                <div className="bg-white p-4 rounded-xl shadow-sm border border-neutral-100 flex flex-col">
+                <div className="bg-white p-4 rounded-xl shadow-sm border border-neutral-100 flex flex-col min-h-[190px] lg:min-h-0">
                     <div className="flex justify-between items-center mb-1">
-                        <span className="text-sm font-bold text-neutral-500">CGPA Progression</span>
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm font-bold text-neutral-500">CGPA Progression</span>
+                            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500">Sample data</span>
+                        </div>
                         <div className="p-1.5 bg-yellow-50 rounded-lg text-yellow-600">
                             <FaTrophy size={10} />
                         </div>
@@ -192,9 +195,14 @@ const StudentDashboard = () => {
 
                     {/* Fees Details */}
                     <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-6">
-                        <h3 className="font-bold text-neutral-800 mb-4 flex items-center gap-2">
-                            <FaMoneyBillWave className="text-green-600" /> Fee Structure
-                        </h3>
+                        <div className="flex items-center justify-between mb-4">
+                            <h3 className="font-bold text-neutral-800 flex items-center gap-2">
+                                <FaMoneyBillWave className="text-green-600" /> Fee Structure
+                            </h3>
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-500">
+                                Sample data
+                            </span>
+                        </div>
                         <div className="space-y-4">
                             <div className="flex justify-between text-sm">
                                 <span className="text-neutral-500">Total Fees</span>

@@ -551,3 +551,54 @@ BEGIN
         END;
     END LOOP;
 END $$;
+
+-- ============================================================================
+-- RPC: Reset Demo Data (HOD001 only, runs server-side with SECURITY DEFINER)
+-- ============================================================================
+CREATE OR REPLACE FUNCTION public.reset_demo_data()
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+    caller_login_id text;
+BEGIN
+    SELECT login_id INTO caller_login_id
+    FROM public.profiles
+    WHERE id = auth.uid();
+
+    IF caller_login_id IS DISTINCT FROM 'HOD001' THEN
+        RAISE EXCEPTION 'Only HOD001 can reset demo data';
+    END IF;
+
+    DELETE FROM public.attendance;
+    DELETE FROM public.marks;
+    DELETE FROM public.notices;
+    DELETE FROM public.notes;
+    DELETE FROM public.requests;
+    DELETE FROM public.hod_requests;
+
+    DELETE FROM public.exams
+    WHERE id NOT IN (
+        '00000000-0000-4000-8000-000000000201',
+        '00000000-0000-4000-8000-000000000202',
+        '00000000-0000-4000-8000-000000000203'
+    );
+
+    INSERT INTO public.exams (id, subject, date, time, room, is_published)
+    VALUES
+        ('00000000-0000-4000-8000-000000000201', 'Java Programming', '2026-05-10', '10:00 AM', 'Exam Hall A', true),
+        ('00000000-0000-4000-8000-000000000202', 'Web Technologies', '2026-05-12', '10:00 AM', 'Exam Hall B', true),
+        ('00000000-0000-4000-8000-000000000203', 'Data Structures', '2026-05-15', '02:00 PM', 'Exam Hall A', false)
+    ON CONFLICT (id) DO UPDATE SET
+        subject = EXCLUDED.subject,
+        date = EXCLUDED.date,
+        time = EXCLUDED.time,
+        room = EXCLUDED.room,
+        is_published = EXCLUDED.is_published;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.reset_demo_data() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.reset_demo_data() TO authenticated;

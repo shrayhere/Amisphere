@@ -48,7 +48,7 @@ const LoginPage = () => {
 
     return (
         <div className="min-h-screen flex bg-dark-950 font-sans">
-            {/* Left Side - Amity University Building Image */}
+            {/* Left Side - Campus Portal Hero */}
             <div className="hidden lg:flex w-1/2 relative overflow-hidden">
                 {/* Background Image */}
                 <div
@@ -79,7 +79,7 @@ const LoginPage = () => {
                     </h1>
 
                     <p className="text-xl text-text-secondary leading-relaxed font-light max-w-lg mb-12">
-                        The ultimate academic gateway for Amity University. Manage your courses, exams, and campus life with a seamless digital experience.
+                        Campus Management Platform (Inspired by Amizone). Manage your courses, exams, and campus life with a seamless digital experience.
                     </p>
 
                     {/* Feature Cards */}
@@ -103,10 +103,10 @@ const LoginPage = () => {
             </div>
 
             {/* Right Side - Login Card */}
-            <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-dark-900">
+            <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 bg-dark-900">
                 <div className="w-full max-w-md animate-fade-in">
                     {/* Glassmorphism Login Card */}
-                    <div className="glass-card p-8 space-y-6">
+                    <div className="glass-card p-6 sm:p-8 space-y-6">
                         {/* Header */}
                         <div className="text-center">
                             <div className="inline-flex items-center gap-3 mb-2">
@@ -246,20 +246,29 @@ const LoginPage = () => {
                             </Button>
                         </form>
 
+                        {/* Try This Flow Box */}
+                        <div className="bg-dark-800/40 border border-dark-700/60 rounded-xl p-3.5 space-y-1.5 text-xs text-text-secondary">
+                            <p className="text-[11px] font-bold tracking-wider text-accent-gold uppercase">
+                                Try this flow
+                            </p>
+                            <ol className="space-y-1 list-decimal list-inside text-text-muted leading-relaxed">
+                                <li>Log in as Teacher → mark today&apos;s attendance and post a notice.</li>
+                                <li>Log out → log in as Student → see your attendance and the notice update.</li>
+                                <li>Raise a doubt → log in as Teacher to reply.</li>
+                            </ol>
+                        </div>
+
                         {/* Support Links */}
-                        <div className="pt-6 border-t border-dark-700">
+                        <div className="pt-4 border-t border-dark-700">
                             <p className="text-center text-xs text-text-muted">
-                                Need help? Contact{' '}
-                                <a href="#" className="text-accent-gold hover:text-accent-gold-dark transition-colors">
-                                    IT Support
-                                </a>
+                                Campus Management Platform (Inspired by Amizone)
                             </p>
                         </div>
                     </div>
 
                     {/* Footer */}
                     <p className="text-center text-xs text-text-muted mt-6">
-                        Protected by Amisphere Security • Amity University
+                        Amisphere • Demo Academic ERP
                     </p>
                 </div>
             </div>

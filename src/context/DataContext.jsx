@@ -750,6 +750,13 @@ export const DataProvider = ({ children }) => {
         });
     };
 
+    const resetDemoData = async () => {
+        await runMutation('Resetting demo data...', 'Demo data reset to defaults!', async () => {
+            const { error: err } = await supabase.rpc('reset_demo_data');
+            if (err) throw new Error(err.message);
+        });
+    };
+
     return (
         <DataContext.Provider value={{
             data,
@@ -766,7 +773,8 @@ export const DataProvider = ({ children }) => {
             updateMarks,
             sendHODRequest,
             addNote,
-            publishNote
+            publishNote,
+            resetDemoData
         }}>
             {children}
         </DataContext.Provider>

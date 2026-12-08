@@ -19,9 +19,12 @@ const StudentFees = () => {
     return (
         <div className="space-y-6">
             {/* Header */}
-            <div>
-                <h2 className="text-2xl font-bold text-neutral-900">Fee Management</h2>
-                <p className="text-neutral-500">View and manage your fee payments</p>
+            <div className="flex items-center justify-between gap-4">
+                <div>
+                    <h2 className="text-2xl font-bold text-neutral-900">Fee Management</h2>
+                    <p className="text-neutral-500">View and manage your fee payments</p>
+                </div>
+                <Badge variant="default">Sample data</Badge>
             </div>
 
             {/* Fee Summary */}

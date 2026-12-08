@@ -1,17 +1,30 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { StatCard } from '../../components/StatCard';
 import ExamSchedule from '../../components/ExamSchedule';
-import { FaUserGraduate, FaChalkboardTeacher, FaClipboardList, FaArrowRight, FaChartLine, FaCalendarCheck, FaExclamationTriangle, FaBullhorn } from 'react-icons/fa';
+import { FaUserGraduate, FaChalkboardTeacher, FaClipboardList, FaArrowRight, FaChartLine, FaCalendarCheck, FaExclamationTriangle, FaBullhorn, FaUndo } from 'react-icons/fa';
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 const HODDashboard = () => {
     const { user } = useAuth();
-    const { data, addExam, updateExam, deleteExam, publishExams } = useData();
+    const { data, addExam, updateExam, deleteExam, publishExams, resetDemoData } = useData();
     const navigate = useNavigate();
+    const [resetting, setResetting] = useState(false);
+
+    const handleResetDemo = async () => {
+        if (!window.confirm('Reset attendance, notices, notes, marks, and requests back to initial demo state?')) {
+            return;
+        }
+        setResetting(true);
+        try {
+            await resetDemoData();
+        } finally {
+            setResetting(false);
+        }
+    };
 
     const deptTeachers = data.users.filter(u => u.role === 'teacher' && u.department === user.department);
     const allTeachers = deptTeachers.length > 0 ? deptTeachers : data.users.filter(u => u.role === 'teacher');
@@ -44,14 +57,25 @@ const HODDashboard = () => {
 
     return (
         <div className="space-y-8">
-            <div className="flex justify-between items-end">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-neutral-900 mb-2">Department Overview</h1>
                     <p className="text-neutral-600">Computer Science & Engineering</p>
                 </div>
-                <button className="px-5 py-2.5 bg-neutral-900 text-white rounded-xl shadow-lg hover:bg-neutral-800 transition-all flex items-center gap-2">
-                    <FaChartLine /> Download Report
-                </button>
+                <div className="flex flex-wrap gap-3">
+                    {user?.id === 'HOD001' && (
+                        <button
+                            onClick={handleResetDemo}
+                            disabled={resetting}
+                            className="px-4 py-2.5 bg-red-50 text-red-700 border border-red-200 rounded-xl hover:bg-red-100 transition-all flex items-center gap-2 text-sm font-semibold disabled:opacity-50"
+                        >
+                            <FaUndo /> {resetting ? 'Resetting...' : 'Reset demo data'}
+                        </button>
+                    )}
+                    <button className="px-5 py-2.5 bg-neutral-900 text-white rounded-xl shadow-lg hover:bg-neutral-800 transition-all flex items-center gap-2">
+                        <FaChartLine /> Download Report
+                    </button>
+                </div>
             </div>
 
             {/* Scale-up Animation Container */}
