@@ -97,7 +97,7 @@ const TeacherTimetable = () => {
     return (
         <div className="space-y-6">
             <div className="flex justify-between items-center">
-                <h1 className="text-2xl font-bold text-neutral-900">Class Schedule</h1>
+                <h1 className="text-2xl font-bold text-text-primary">Class Schedule</h1>
                 <div className="flex bg-white p-1 rounded-xl border border-neutral-200">
                     <button
                         onClick={() => setViewMode('week')}

@@ -25,8 +25,8 @@ const StudentExams = () => {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-2xl font-bold text-neutral-900">Exams & Results</h2>
-                    <p className="text-neutral-500">View exam schedule and academic performance</p>
+                    <h2 className="text-2xl font-bold text-text-primary">Exams & Results</h2>
+                    <p className="text-text-muted">View exam schedule and academic performance</p>
                 </div>
                 <div className="text-center px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-600 rounded-xl text-white">
                     <p className="text-sm opacity-90">Current CGPA</p>

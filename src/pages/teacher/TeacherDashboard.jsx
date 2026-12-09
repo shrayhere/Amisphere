@@ -72,8 +72,8 @@ const TeacherDashboard = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-neutral-900 mb-2">Faculty Dashboard</h1>
-                    <p className="text-neutral-600">Welcome, {user.name} | {user.department}</p>
+                    <h1 className="text-3xl font-bold text-text-primary mb-2">Faculty Dashboard</h1>
+                    <p className="text-text-muted">Welcome, {user.name} | {user.department}</p>
                 </div>
                 <button
                     onClick={() => setShowHodModal(true)}

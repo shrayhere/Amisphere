@@ -156,8 +156,8 @@ const TeacherNotes = () => {
     return (
         <div className="max-w-6xl mx-auto space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <h1 className="text-2xl font-bold text-neutral-900 flex items-center gap-2">
-                    <FaBookOpen className="text-indigo-600" /> Smart Notes Generator
+                <h1 className="text-2xl font-bold text-text-primary flex items-center gap-2">
+                    <FaBookOpen className="text-accent-gold" /> Smart Notes Generator
                 </h1>
                 {remainingToday !== null && (
                     <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100 w-fit">

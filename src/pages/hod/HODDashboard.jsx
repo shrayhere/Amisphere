@@ -59,8 +59,8 @@ const HODDashboard = () => {
         <div className="space-y-8">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-neutral-900 mb-2">Department Overview</h1>
-                    <p className="text-neutral-600">Computer Science & Engineering</p>
+                    <h1 className="text-3xl font-bold text-text-primary mb-2">Department Overview</h1>
+                    <p className="text-text-muted">Computer Science & Engineering</p>
                 </div>
                 <div className="flex flex-wrap gap-3">
                     {user?.id === 'HOD001' && (

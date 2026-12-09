@@ -17,8 +17,8 @@ const StudentCourses = () => {
         <div className="space-y-6">
             {/* Header */}
             <div>
-                <h2 className="text-2xl font-bold text-neutral-900">My Courses</h2>
-                <p className="text-neutral-500">Enrolled courses for {user?.semester} Semester</p>
+                <h2 className="text-2xl font-bold text-text-primary">My Courses</h2>
+                <p className="text-text-muted">Enrolled courses for {user?.semester} Semester</p>
             </div>
 
             {/* Courses Grid */}

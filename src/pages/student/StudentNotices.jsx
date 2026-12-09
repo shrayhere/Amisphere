@@ -26,10 +26,10 @@ const StudentNotices = () => {
     return (
         <div className="space-y-6">
             <div>
-                <h2 className="text-2xl font-bold text-neutral-900 flex items-center gap-2">
-                    <FaBullhorn className="text-indigo-600" /> Notices & Announcements
+                <h2 className="text-2xl font-bold text-text-primary flex items-center gap-2">
+                    <FaBullhorn className="text-accent-gold" /> Notices & Announcements
                 </h2>
-                <p className="text-neutral-500">Department and class updates</p>
+                <p className="text-text-muted">Department and class updates</p>
             </div>
 
             {loading && notices.length === 0 ? (

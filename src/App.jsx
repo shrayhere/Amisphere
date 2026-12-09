@@ -1,40 +1,49 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import LoginPage from './pages/LoginPage';
-import DashboardLayout from './layouts/DashboardLayout';
-import StudentDashboard from './pages/student/StudentDashboard';
-import StudentAttendance from './pages/student/StudentAttendance';
-import StudentFees from './pages/student/StudentFees';
-import StudentCourses from './pages/student/StudentCourses';
-import StudentNotes from './pages/student/StudentNotes';
-import StudentTimetable from './pages/student/StudentTimetable';
-import StudentNotices from './pages/student/StudentNotices';
-import StudentExams from './pages/student/StudentExams';
-import StudentSupport from './pages/student/StudentSupport';
-import StudentProfile from './pages/student/StudentProfile';
-import TeacherDashboard from './pages/teacher/TeacherDashboard';
-import TeacherProfile from './pages/teacher/TeacherProfile';
-
-import TeacherRequests from './pages/teacher/TeacherRequests';
-import TeacherLayout from './pages/teacher/TeacherLayout';
-import TeacherTimetable from './pages/teacher/TeacherTimetable';
-import TeacherNotes from './pages/teacher/TeacherNotes';
-import TeacherNotices from './pages/teacher/TeacherNotices';
-import TeacherClassDetail from './pages/teacher/TeacherClassDetail';
-import TeacherClasses from './pages/teacher/TeacherClasses';
-import TeacherCalendar from './pages/teacher/TeacherCalendar';
-import HODDashboard from './pages/hod/HODDashboard';
-import HODTeachers from './pages/hod/HODTeachers';
-import HODClasses from './pages/hod/HODClasses';
-import HODApprovals from './pages/hod/HODApprovals';
-import HODNotices from './pages/hod/HODNotices';
-import HODReports from './pages/hod/HODReports';
-import HODProfile from './pages/hod/HODProfile';
+import LoadingSpinner from './components/LoadingSpinner';
 import { FaHome, FaCalendarCheck, FaMoneyBillWave, FaBook, FaStickyNote, FaEdit, FaHeadset, FaChalkboardTeacher, FaUsers, FaCalendarAlt, FaBullhorn } from 'react-icons/fa';
+
+const DashboardLayout = lazy(() => import('./layouts/DashboardLayout'));
+const StudentDashboard = lazy(() => import('./pages/student/StudentDashboard'));
+const StudentAttendance = lazy(() => import('./pages/student/StudentAttendance'));
+const StudentFees = lazy(() => import('./pages/student/StudentFees'));
+const StudentCourses = lazy(() => import('./pages/student/StudentCourses'));
+const StudentNotes = lazy(() => import('./pages/student/StudentNotes'));
+const StudentTimetable = lazy(() => import('./pages/student/StudentTimetable'));
+const StudentNotices = lazy(() => import('./pages/student/StudentNotices'));
+const StudentExams = lazy(() => import('./pages/student/StudentExams'));
+const StudentSupport = lazy(() => import('./pages/student/StudentSupport'));
+const StudentProfile = lazy(() => import('./pages/student/StudentProfile'));
+
+const TeacherLayout = lazy(() => import('./pages/teacher/TeacherLayout'));
+const TeacherDashboard = lazy(() => import('./pages/teacher/TeacherDashboard'));
+const TeacherProfile = lazy(() => import('./pages/teacher/TeacherProfile'));
+const TeacherRequests = lazy(() => import('./pages/teacher/TeacherRequests'));
+const TeacherTimetable = lazy(() => import('./pages/teacher/TeacherTimetable'));
+const TeacherNotes = lazy(() => import('./pages/teacher/TeacherNotes'));
+const TeacherNotices = lazy(() => import('./pages/teacher/TeacherNotices'));
+const TeacherClassDetail = lazy(() => import('./pages/teacher/TeacherClassDetail'));
+const TeacherClasses = lazy(() => import('./pages/teacher/TeacherClasses'));
+const TeacherCalendar = lazy(() => import('./pages/teacher/TeacherCalendar'));
+
+const HODDashboard = lazy(() => import('./pages/hod/HODDashboard'));
+const HODTeachers = lazy(() => import('./pages/hod/HODTeachers'));
+const HODClasses = lazy(() => import('./pages/hod/HODClasses'));
+const HODApprovals = lazy(() => import('./pages/hod/HODApprovals'));
+const HODNotices = lazy(() => import('./pages/hod/HODNotices'));
+const HODReports = lazy(() => import('./pages/hod/HODReports'));
+const HODProfile = lazy(() => import('./pages/hod/HODProfile'));
+
+const RouteLoader = () => (
+    <div className="min-h-screen bg-dark-950 flex items-center justify-center">
+        <LoadingSpinner text="Loading view..." />
+    </div>
+);
 
 // Protected Route Wrapper
 const ProtectedRoute = ({ children, allowedRole }) => {
@@ -94,61 +103,62 @@ const App = () => {
     return (
         <DataProvider>
             <AuthProvider>
-                <Routes>
-                    <Route path="/" element={<LoginPage />} />
+                <Suspense fallback={<RouteLoader />}>
+                    <Routes>
+                        <Route path="/" element={<LoginPage />} />
 
-                    {/* Student Routes */}
-                    <Route path="/student" element={
-                        <ProtectedRoute allowedRole="student">
-                            <DashboardLayout menuItems={MENUS.student} />
-                        </ProtectedRoute>
-                    }>
-                        <Route index element={<StudentDashboard />} />
-                        <Route path="attendance" element={<StudentAttendance />} />
-                        <Route path="fees" element={<StudentFees />} />
-                        <Route path="courses" element={<StudentCourses />} />
-                        <Route path="timetable" element={<StudentTimetable />} />
-                        <Route path="notices" element={<StudentNotices />} />
-                        <Route path="notes" element={<StudentNotes />} />
-                        <Route path="exams" element={<StudentExams />} />
-                        <Route path="support" element={<StudentSupport />} />
-                        <Route path="profile" element={<StudentProfile />} />
-                    </Route>
+                        {/* Student Routes */}
+                        <Route path="/student" element={
+                            <ProtectedRoute allowedRole="student">
+                                <DashboardLayout menuItems={MENUS.student} />
+                            </ProtectedRoute>
+                        }>
+                            <Route index element={<StudentDashboard />} />
+                            <Route path="attendance" element={<StudentAttendance />} />
+                            <Route path="fees" element={<StudentFees />} />
+                            <Route path="courses" element={<StudentCourses />} />
+                            <Route path="timetable" element={<StudentTimetable />} />
+                            <Route path="notices" element={<StudentNotices />} />
+                            <Route path="notes" element={<StudentNotes />} />
+                            <Route path="exams" element={<StudentExams />} />
+                            <Route path="support" element={<StudentSupport />} />
+                            <Route path="profile" element={<StudentProfile />} />
+                        </Route>
 
-                    {/* Teacher Routes */}
-                    <Route path="/teacher" element={
-                        <ProtectedRoute allowedRole="teacher">
-                            {/* Use dynamic TeacherLayout instead of static MENUS.teacher */}
-                            <TeacherLayout />
-                        </ProtectedRoute>
-                    }>
-                        <Route index element={<TeacherDashboard />} />
-                        <Route path="requests" element={<TeacherRequests />} />
-                        <Route path="calendar" element={<TeacherCalendar />} />
-                        <Route path="classes" element={<TeacherClasses />} />
-                        <Route path="classes/:classId" element={<TeacherClassDetail />} />
-                        <Route path="timetable" element={<TeacherTimetable />} />
-                        <Route path="notes" element={<TeacherNotes />} />
-                        <Route path="notices" element={<TeacherNotices />} />
-                        <Route path="profile" element={<TeacherProfile />} />
-                    </Route>
+                        {/* Teacher Routes */}
+                        <Route path="/teacher" element={
+                            <ProtectedRoute allowedRole="teacher">
+                                <TeacherLayout />
+                            </ProtectedRoute>
+                        }>
+                            <Route index element={<TeacherDashboard />} />
+                            <Route path="requests" element={<TeacherRequests />} />
+                            <Route path="calendar" element={<TeacherCalendar />} />
+                            <Route path="classes" element={<TeacherClasses />} />
+                            <Route path="classes/:classId" element={<TeacherClassDetail />} />
+                            <Route path="timetable" element={<TeacherTimetable />} />
+                            <Route path="notes" element={<TeacherNotes />} />
+                            <Route path="notices" element={<TeacherNotices />} />
+                            <Route path="profile" element={<TeacherProfile />} />
+                        </Route>
 
-                    {/* HOD Routes */}
-                    <Route path="/hod" element={
-                        <ProtectedRoute allowedRole="hod">
-                            <DashboardLayout menuItems={MENUS.hod} />
-                        </ProtectedRoute>
-                    }>
-                        <Route index element={<HODDashboard />} />
-                        <Route path="classes" element={<HODClasses />} />
-                        <Route path="teachers" element={<HODTeachers />} />
-                        <Route path="approvals" element={<HODApprovals />} />
-                        <Route path="notices" element={<HODNotices />} />
-                        <Route path="reports" element={<HODReports />} />
-                        <Route path="profile" element={<HODProfile />} />
-                    </Route>
+                        {/* HOD Routes */}
+                        <Route path="/hod" element={
+                            <ProtectedRoute allowedRole="hod">
+                                <DashboardLayout menuItems={MENUS.hod} />
+                            </ProtectedRoute>
+                        }>
+                            <Route index element={<HODDashboard />} />
+                            <Route path="classes" element={<HODClasses />} />
+                            <Route path="teachers" element={<HODTeachers />} />
+                            <Route path="approvals" element={<HODApprovals />} />
+                            <Route path="notices" element={<HODNotices />} />
+                            <Route path="reports" element={<HODReports />} />
+                            <Route path="profile" element={<HODProfile />} />
+                        </Route>
 
-                </Routes>
+                    </Routes>
+                </Suspense>
                 <ToastContainer position="top-right" theme="dark" autoClose={3000} />
             </AuthProvider>
         </DataProvider>

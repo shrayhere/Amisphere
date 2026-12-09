@@ -31,10 +31,10 @@ const StudentTimetable = () => {
     return (
         <div className="space-y-6">
             <div>
-                <h2 className="text-2xl font-bold text-neutral-900 flex items-center gap-2">
-                    <FaCalendarAlt className="text-indigo-600" /> Weekly Timetable
+                <h2 className="text-2xl font-bold text-text-primary flex items-center gap-2">
+                    <FaCalendarAlt className="text-accent-gold" /> Weekly Timetable
                 </h2>
-                <p className="text-neutral-500">
+                <p className="text-text-muted">
                     Class schedule for {user?.classId ? `Class ${user.classId}` : 'your enrolled classes'}
                 </p>
             </div>

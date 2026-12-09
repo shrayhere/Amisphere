@@ -22,8 +22,8 @@ const HODTeachers = () => {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-neutral-900 mb-2">Faculty Management</h1>
-                    <p className="text-neutral-600">Total {teachers.length} faculty members in department</p>
+                    <h1 className="text-3xl font-bold text-text-primary mb-2">Faculty Management</h1>
+                    <p className="text-text-muted">Total {teachers.length} faculty members in department</p>
                 </div>
                 <div className="flex gap-3 w-full sm:w-auto">
                     <div className="relative flex-1 sm:flex-none">

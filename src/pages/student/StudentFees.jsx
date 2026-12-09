@@ -39,8 +39,8 @@ const StudentFees = () => {
             {/* Header */}
             <div className="flex items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-neutral-900">Fee Management</h2>
-                    <p className="text-neutral-500">View and manage your fee payments</p>
+                    <h2 className="text-2xl font-bold text-text-primary">Fee Management</h2>
+                    <p className="text-text-muted">View and manage your fee payments</p>
                 </div>
                 <Badge variant="default">Sample data</Badge>
             </div>

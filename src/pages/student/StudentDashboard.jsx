@@ -51,12 +51,12 @@ const StudentDashboard = () => {
 
             <div className="flex justify-between items-end">
                 <div>
-                    <h1 className="text-3xl font-bold text-neutral-900 mb-2">Welcome back, {user?.name.split(' ')[0]}!</h1>
-                    <p className="text-neutral-600">Here's your academic overview for today.</p>
+                    <h1 className="text-3xl font-bold text-text-primary mb-2">Welcome back, {user?.name.split(' ')[0]}!</h1>
+                    <p className="text-text-muted">Here's your academic overview for today.</p>
                 </div>
                 <div className="text-right hidden sm:block">
-                    <p className="text-sm font-medium text-neutral-500">{studentData.course} | Sem {studentData.semester}</p>
-                    <p className="text-xs text-neutral-400">ID: {user?.id}</p>
+                    <p className="text-sm font-medium text-text-secondary">{studentData.course} | Sem {studentData.semester}</p>
+                    <p className="text-xs text-text-muted">ID: {user?.id}</p>
                 </div>
             </div>
 

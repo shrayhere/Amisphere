@@ -11,8 +11,8 @@ const HODClasses = () => {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-3xl font-bold text-neutral-900 mb-2">Department Classes</h1>
-                <p className="text-neutral-600">Assigned faculty, schedules, and enrolled student rosters</p>
+                <h1 className="text-3xl font-bold text-text-primary mb-2">Department Classes</h1>
+                <p className="text-text-muted">Assigned faculty, schedules, and enrolled student rosters</p>
             </div>
 
             {loading && classes.length === 0 ? (

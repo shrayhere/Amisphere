@@ -62,8 +62,8 @@ const HODReports = () => {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold text-neutral-900 mb-1">Attendance & Marks Reports</h1>
-                    <p className="text-neutral-600">Live student performance summary across all classes</p>
+                    <h1 className="text-3xl font-bold text-text-primary mb-1">Attendance & Marks Reports</h1>
+                    <p className="text-text-muted">Live student performance summary across all classes</p>
                 </div>
                 {rows.length > 0 && (
                     <button

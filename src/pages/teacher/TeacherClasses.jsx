@@ -14,8 +14,8 @@ const TeacherClasses = () => {
 
     return (
         <div className="space-y-6">
-            <h1 className="text-2xl font-bold text-neutral-900">My Classes</h1>
-            <p className="text-neutral-600">Overview of your assigned classes and subjects.</p>
+            <h1 className="text-2xl font-bold text-text-primary">My Classes</h1>
+            <p className="text-text-muted">Overview of your assigned classes and subjects.</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {classes.length > 0 ? (

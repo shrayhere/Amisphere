@@ -38,17 +38,17 @@ const StudentAttendance = () => {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-2xl font-bold text-neutral-900">Attendance</h2>
-                    <p className="text-neutral-500">Track your class attendance</p>
+                    <h2 className="text-2xl font-bold text-text-primary">Attendance</h2>
+                    <p className="text-text-muted">Track your class attendance</p>
                 </div>
                 <div className="text-right">
-                    <p className="text-sm text-neutral-500">Overall Attendance</p>
+                    <p className="text-sm text-text-muted">Overall Attendance</p>
                     {hasAttendance ? (
-                        <p className={`text-3xl font-bold ${avgAttendance >= 75 ? 'text-green-600' : 'text-red-600'}`}>
+                        <p className={`text-3xl font-bold ${avgAttendance >= 75 ? 'text-green-400' : 'text-red-400'}`}>
                             {avgAttendance}%
                         </p>
                     ) : (
-                        <p className="text-base font-semibold text-neutral-400">No classes marked yet</p>
+                        <p className="text-base font-semibold text-text-muted">No classes marked yet</p>
                     )}
                 </div>
             </div>

@@ -60,10 +60,10 @@ const StudentNotes = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-neutral-900 flex items-center gap-2">
-                        <FaBookOpen className="text-indigo-600" /> Course Notes
+                    <h2 className="text-2xl font-bold text-text-primary flex items-center gap-2">
+                        <FaBookOpen className="text-accent-gold" /> Course Notes
                     </h2>
-                    <p className="text-neutral-500">Published study materials for your subjects</p>
+                    <p className="text-text-muted">Published study materials for your subjects</p>
                 </div>
 
                 {availableSubjects.length > 1 && (
