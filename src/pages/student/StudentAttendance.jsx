@@ -12,6 +12,7 @@ const StudentAttendance = () => {
 
     const studentInfo = data.studentData?.[user.id] || {};
     const attendance = studentInfo.attendance || {};
+    const attendanceHistory = studentInfo.attendanceHistory || [];
 
     // Only include subjects with at least 1 marked class from the `attendance` table
     const subjectEntries = Object.entries(attendance).filter(([, info]) => (info?.total || 0) > 0);
@@ -148,6 +149,43 @@ const StudentAttendance = () => {
                     </CardContent>
                 </Card>
             </div>
+
+            {/* Multi-Week Attendance History */}
+            {hasAttendance && attendanceHistory.length > 0 && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Session History ({attendanceHistory.length} Classes)</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-sm text-left">
+                                <thead className="bg-neutral-50 text-neutral-500 font-semibold border-b border-neutral-100">
+                                    <tr>
+                                        <th className="px-4 py-2.5">Date</th>
+                                        <th className="px-4 py-2.5">Subject</th>
+                                        <th className="px-4 py-2.5">Class</th>
+                                        <th className="px-4 py-2.5 text-right">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-neutral-100">
+                                    {attendanceHistory.map((row) => (
+                                        <tr key={row.id || `${row.date}-${row.classId}`} className="hover:bg-neutral-50">
+                                            <td className="px-4 py-2.5 font-mono text-xs text-neutral-700">{row.date}</td>
+                                            <td className="px-4 py-2.5 font-medium text-neutral-900">{row.subject}</td>
+                                            <td className="px-4 py-2.5 text-neutral-500">{row.classId}</td>
+                                            <td className="px-4 py-2.5 text-right">
+                                                <Badge variant={row.status === 'Present' ? 'success' : 'danger'}>
+                                                    {row.status}
+                                                </Badge>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
 
             {/* Tips */}
             <Card>

@@ -72,8 +72,11 @@ const HODDashboard = () => {
                             <FaUndo /> {resetting ? 'Resetting...' : 'Reset demo data'}
                         </button>
                     )}
-                    <button className="px-5 py-2.5 bg-neutral-900 text-white rounded-xl shadow-lg hover:bg-neutral-800 transition-all flex items-center gap-2">
-                        <FaChartLine /> Download Report
+                    <button
+                        onClick={() => navigate('/hod/reports')}
+                        className="px-5 py-2.5 bg-neutral-900 text-white rounded-xl shadow-lg hover:bg-neutral-800 transition-all flex items-center gap-2"
+                    >
+                        <FaChartLine /> View Reports
                     </button>
                 </div>
             </div>
@@ -137,31 +140,24 @@ const HODDashboard = () => {
                 </div>
             </div>
 
-            {/* Deep Analytics Section */}
+            {/* Live Department Breakdown */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {/* Academic Performance */}
+                {/* Class-wise Attendance & Marks Overview */}
                 <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8">
                     <div className="flex justify-between items-center mb-6">
-                        <h3 className="font-bold text-lg text-neutral-800">Academic Performance</h3>
-                        <select className="bg-neutral-50 border border-neutral-200 text-xs rounded-lg px-2 py-1 outline-none">
-                            <option>This Sem</option>
-                            <option>Last Sem</option>
-                        </select>
+                        <h3 className="font-bold text-lg text-neutral-800">Class Attendance Summary</h3>
+                        <button
+                            onClick={() => navigate('/hod/classes')}
+                            className="text-xs font-semibold text-indigo-600 hover:underline"
+                        >
+                            View Classes →
+                        </button>
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="space-y-5">
                         <div>
                             <div className="flex justify-between text-sm mb-2">
-                                <span className="text-neutral-500">Department Avg CGPA</span>
-                                <span className="font-bold text-neutral-800">8.4 / 10.0</span>
-                            </div>
-                            <div className="w-full bg-neutral-100 h-2.5 rounded-full overflow-hidden">
-                                <div className="bg-indigo-600 h-full rounded-full" style={{ width: '84%' }}></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div className="flex justify-between text-sm mb-2">
-                                <span className="text-neutral-500">Attendance Rate</span>
+                                <span className="text-neutral-500">Overall Department Attendance</span>
                                 <span className="font-bold text-neutral-800">
                                     {deptAvgAttendance !== null ? `${deptAvgAttendance}%` : 'No classes marked yet'}
                                 </span>
@@ -170,43 +166,73 @@ const HODDashboard = () => {
                                 <div className="bg-emerald-500 h-full rounded-full" style={{ width: `${deptAvgAttendance ?? 0}%` }}></div>
                             </div>
                         </div>
-                        <div>
-                            <div className="flex justify-between text-sm mb-2">
-                                <span className="text-neutral-500">Syllabus Completion</span>
-                                <span className="font-bold text-neutral-800">78%</span>
-                            </div>
-                            <div className="w-full bg-neutral-100 h-2.5 rounded-full overflow-hidden">
-                                <div className="bg-blue-500 h-full rounded-full" style={{ width: '78%' }}></div>
-                            </div>
-                        </div>
+
+                        {(data.classes || []).filter((c) => deptStudents.some((s) => s.classId === c.id)).map((cls) => {
+                            const clsStudents = deptStudents.filter((s) => s.classId === cls.id);
+                            let cPresent = 0;
+                            let cTotal = 0;
+                            clsStudents.forEach((s) => {
+                                const entry = data.studentData?.[s.id]?.attendance?.[cls.subject];
+                                if (entry?.total) {
+                                    cPresent += entry.present;
+                                    cTotal += entry.total;
+                                }
+                            });
+                            const clsPct = cTotal > 0 ? Math.round((cPresent / cTotal) * 100) : null;
+                            return (
+                                <div key={cls.id}>
+                                    <div className="flex justify-between text-sm mb-1.5">
+                                        <span className="text-neutral-700 font-medium">{cls.subject} ({cls.id})</span>
+                                        <span className="font-bold text-neutral-800">{clsPct !== null ? `${clsPct}%` : 'No data'}</span>
+                                    </div>
+                                    <div className="w-full bg-neutral-100 h-2 rounded-full overflow-hidden">
+                                        <div className="bg-indigo-600 h-full rounded-full" style={{ width: `${clsPct ?? 0}%` }}></div>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
 
-                {/* Quick Actions / Activity */}
+                {/* Recent Escalated Requests & Notices */}
                 <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 p-8 flex flex-col">
-                    <h3 className="font-bold text-lg text-neutral-800 mb-6">Department Activities</h3>
-                    <div className="flex-1 space-y-4">
-                        <div className="flex gap-4 items-start p-4 hover:bg-neutral-50 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-neutral-100">
-                            <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 shrink-0">
-                                <FaClipboardList />
+                    <h3 className="font-bold text-lg text-neutral-800 mb-6">Recent Department Activity</h3>
+                    <div className="flex-1 space-y-3">
+                        {(data.requests || []).slice(0, 2).map((req) => (
+                            <div
+                                key={req.id}
+                                onClick={() => navigate('/hod/approvals')}
+                                className="flex gap-4 items-start p-4 hover:bg-neutral-50 rounded-xl transition-colors cursor-pointer border border-neutral-100"
+                            >
+                                <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 shrink-0">
+                                    <FaClipboardList />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="font-semibold text-neutral-800 text-sm truncate">
+                                        {req.type} — {req.fromName} · {req.fromId}
+                                    </p>
+                                    <p className="text-xs text-neutral-500 mt-0.5 truncate">{req.content}</p>
+                                </div>
+                                <span className="text-[10px] bg-neutral-100 px-2 py-1 rounded text-neutral-600 whitespace-nowrap">{req.status}</span>
                             </div>
-                            <div className="flex-1">
-                                <p className="font-semibold text-neutral-800 text-sm">Review Budget Proposals</p>
-                                <p className="text-xs text-neutral-500 mt-0.5">Submitted by Labs Committee</p>
-                            </div>
-                            <span className="text-[10px] bg-neutral-100 px-2 py-1 rounded text-neutral-500">Today</span>
-                        </div>
+                        ))}
 
-                        <div className="flex gap-4 items-start p-4 hover:bg-neutral-50 rounded-xl transition-colors cursor-pointer border border-transparent hover:border-neutral-100">
-                            <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
-                                <FaChalkboardTeacher />
+                        {(data.notices || []).slice(0, 2).map((n) => (
+                            <div
+                                key={n.id}
+                                onClick={() => navigate('/hod/notices')}
+                                className="flex gap-4 items-start p-4 hover:bg-neutral-50 rounded-xl transition-colors cursor-pointer border border-neutral-100"
+                            >
+                                <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
+                                    <FaBullhorn />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <p className="font-semibold text-neutral-800 text-sm truncate">{n.title}</p>
+                                    <p className="text-xs text-neutral-500 mt-0.5 truncate">{n.content}</p>
+                                </div>
+                                <span className="text-[10px] bg-indigo-50 px-2 py-1 rounded text-indigo-700 whitespace-nowrap">{n.authorId}</span>
                             </div>
-                            <div className="flex-1">
-                                <p className="font-semibold text-neutral-800 text-sm">Manage Faculty Load</p>
-                                <p className="text-xs text-neutral-500 mt-0.5">Distribution for Next Semester</p>
-                            </div>
-                            <span className="text-[10px] bg-neutral-100 px-2 py-1 rounded text-neutral-500">Urgent</span>
-                        </div>
+                        ))}
                     </div>
 
                     <button

@@ -1,10 +1,12 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/Card';
 import { FaUserTie, FaClock, FaBook } from 'react-icons/fa';
 
 const StudentCourses = () => {
+    const navigate = useNavigate();
     const { user } = useAuth();
     const { data } = useData();
 
@@ -22,7 +24,11 @@ const StudentCourses = () => {
             {/* Courses Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {courses.map((course, idx) => (
-                    <Card key={idx} className="hover:shadow-medium transition-shadow cursor-pointer">
+                    <Card
+                        key={idx}
+                        onClick={() => navigate('/student/notes')}
+                        className="hover:shadow-medium transition-shadow cursor-pointer"
+                    >
                         <CardHeader>
                             <div className="flex items-start justify-between">
                                 <div>

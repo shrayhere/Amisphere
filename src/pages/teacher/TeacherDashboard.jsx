@@ -27,6 +27,7 @@ const TeacherDashboard = () => {
 
     const teacherData = data.teacherData?.[user.id] || {};
     const classes = teacherData.classes || [];
+    const timetable = teacherData.timetable || [];
     const salary = teacherData.salary || {};
     const exams = teacherData.exams || {};
 
@@ -44,7 +45,6 @@ const TeacherDashboard = () => {
         });
         setHodRequestMsg('');
         setShowHodModal(false);
-        alert('Request sent to HOD.');
     };
 
     return (
@@ -128,28 +128,28 @@ const TeacherDashboard = () => {
                     <ExamSchedule exams={data.examSchedule || []} isPublished={data.examPublished} onPublish={publishExams} onSave={updateExam} onAdd={addExam} onDelete={deleteExam} />
                 </div>
 
-                {/* Sidebar Mock Calendar */}
+                {/* Sidebar Upcoming Schedule */}
                 <div className="space-y-8">
                     <div className="bg-white rounded-2xl shadow-sm border border-neutral-200 overflow-hidden">
                         <div className="p-6 border-b border-neutral-100 bg-neutral-50/50 flex justify-between items-center">
                             <h3 className="font-bold text-lg text-neutral-800 flex items-center gap-2">
-                                <FaCalendarAlt className="text-blue-500" /> Calendar
+                                <FaCalendarAlt className="text-blue-500" /> Schedule
                             </h3>
-                            <span className="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded-full border border-green-200 font-bold">Synced</span>
+                            <span className="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded-full border border-green-200 font-bold">Live</span>
                         </div>
                         <div className="p-4 space-y-3">
-                            <div className="flex gap-3 p-3 rounded-xl hover:bg-neutral-50 transition border-l-4 border-blue-500 bg-blue-50/30">
-                                <div className="flex-1">
-                                    <p className="text-sm font-bold text-neutral-800">Staff Meeting</p>
-                                    <p className="text-xs text-neutral-500">10:00 AM • Conf Room</p>
-                                </div>
-                            </div>
-                            <div className="flex gap-3 p-3 rounded-xl hover:bg-neutral-50 transition border-l-4 border-indigo-500 bg-indigo-50/30">
-                                <div className="flex-1">
-                                    <p className="text-sm font-bold text-neutral-800">Java Lab</p>
-                                    <p className="text-xs text-neutral-500">02:00 PM • Lab 1</p>
-                                </div>
-                            </div>
+                            {timetable.length === 0 ? (
+                                <p className="text-xs text-neutral-400 text-center py-3">No classes scheduled.</p>
+                            ) : (
+                                timetable.slice(0, 3).map((slot) => (
+                                    <div key={slot.id} className="flex gap-3 p-3 rounded-xl hover:bg-neutral-50 transition border-l-4 border-indigo-500 bg-indigo-50/30">
+                                        <div className="flex-1">
+                                            <p className="text-sm font-bold text-neutral-800">{slot.subject}</p>
+                                            <p className="text-xs text-neutral-500">{slot.day} • {slot.time} • {slot.room}</p>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
                             <button onClick={() => navigate('/teacher/timetable')} className="w-full text-center text-xs text-blue-600 font-semibold mt-2 hover:underline">View Full Timetable</button>
                         </div>
                     </div>

@@ -22,70 +22,43 @@ const EMPTY_DATA = {
     timetable: []
 };
 
-// Purely decorative per-student demo data (fees, CGPA history, past results, notifications, advisor, summer semester)
+// Purely decorative per-student demo data (fees, CGPA history, summer semester)
 // kept as local sample data until dedicated backend tables are added for these modules.
 const getDecorativeStudentData = () => ({
     fees: {
         total: 50000,
         paid: 30000,
         pending: 20000,
-        nextDueDate: '2026-03-15',
+        nextDueDate: '2027-01-10',
         semester: '4th',
         payments: [
-            { date: '2025-08-20', amount: 30000, status: 'Paid', receipt: 'RCP-2025-001' }
+            { date: '2026-08-20', amount: 30000, status: 'Paid', receipt: 'RCP-2026-001' }
         ]
     },
-    results: [
-        { semester: '3rd', subject: 'C++ Programming', marks: 88, grade: 'A', credits: 4 },
-        { semester: '3rd', subject: 'Operating Systems', marks: 75, grade: 'B+', credits: 3 }
-    ],
-    cgpa: 8.2,
     cgpaHistory: [
         { semester: 'Sem 1', cgpa: 7.8 },
         { semester: 'Sem 2', cgpa: 8.0 },
         { semester: 'Sem 3', cgpa: 8.5 },
         { semester: 'Sem 4', cgpa: 8.2 }
     ],
-    notifications: [
-        { id: 1, title: 'Exam Schedule Released', message: 'Final semester exam dates updated.', date: '2026-01-18', type: 'alert' },
-        { id: 2, title: 'Fee Deadline', message: 'Pay remaining fees by March 15th.', date: '2026-01-15', type: 'warning' },
-        { id: 3, title: 'Guest Lecture', message: 'AI/ML Webinar on Saturday.', date: '2026-01-10', type: 'info' }
-    ],
-    facultyGuide: {
-        name: 'Mr. Amit Verma',
-        email: 'amit.verma@ami.edu',
-        office: 'Block A, Room 203',
-        hours: 'Mon-Fri, 3PM - 5PM'
-    },
     summerSemester: {
         eligible: true,
-        coursesAvailable: ['Advanced Python', 'Cyber Security'],
+        coursesAvailable: ['Advanced Python', 'Cloud Fundamentals'],
         status: 'Not Enrolled'
     }
 });
 
-// Purely decorative per-teacher demo data (salary, invigilation/evaluation summary)
-// kept as local sample data until dedicated backend tables are added for these modules.
+// Purely decorative per-teacher demo data (salary summary)
+// kept as local sample data until a payroll table is added.
 const getDecorativeTeacherData = () => ({
     salary: {
         basic: 45000,
         allowance: 15000,
         total: 60000,
         history: [
-            { month: 'December 2025', amount: 60000, status: 'Credited', date: '2025-12-31' },
-            { month: 'November 2025', amount: 60000, status: 'Credited', date: '2025-11-30' }
+            { month: 'November 2026', amount: 60000, status: 'Credited', date: '2026-11-30' },
+            { month: 'October 2026', amount: 60000, status: 'Credited', date: '2026-10-31' }
         ]
-    },
-    exams: {
-        invigilation: [
-            { date: '2026-05-10', time: '10:00 AM', room: 'Block A-202' },
-            { date: '2026-05-15', time: '02:00 PM', room: 'Block B-105' }
-        ],
-        evaluation: {
-            pending: 15,
-            completed: 120,
-            subject: 'Data Structures Mid-Term'
-        }
     }
 });
 
@@ -219,28 +192,24 @@ export const DataProvider = ({ children }) => {
                 subjects: p.subjects || []
             }));
 
-            // Build attendanceRegisters: { [classId]: { [date]: { [STUC1001]: status } } }
+            // Build attendanceRegisters keyed by student login_id: { [classId]: { [date]: { [DIP2024STU006]: status } } }
             const attendanceRegisters = {};
             for (const row of attendanceRows) {
-                const classStudents = studentsByClass.get(row.class_id) || [];
-                const idx = classStudents.findIndex((s) => s.id === row.student_id);
-                if (idx === -1) continue;
-                const stuCode = `STU${row.class_id}${String(idx + 1).padStart(3, '0')}`;
+                const loginId = profileByUid.get(row.student_id)?.login_id;
+                if (!loginId) continue;
                 if (!attendanceRegisters[row.class_id]) attendanceRegisters[row.class_id] = {};
                 if (!attendanceRegisters[row.class_id][row.date]) attendanceRegisters[row.class_id][row.date] = {};
-                attendanceRegisters[row.class_id][row.date][stuCode] = row.status;
+                attendanceRegisters[row.class_id][row.date][loginId] = row.status;
             }
 
-            // Build marks: { [classId]: { [examId]: { [STUC1001]: marks } } }
+            // Build marks keyed by student login_id: { [classId]: { [examId]: { [DIP2024STU006]: marks } } }
             const marks = {};
             for (const row of markRows) {
-                const classStudents = studentsByClass.get(row.class_id) || [];
-                const idx = classStudents.findIndex((s) => s.id === row.student_id);
-                if (idx === -1) continue;
-                const stuCode = `STU${row.class_id}${String(idx + 1).padStart(3, '0')}`;
+                const loginId = profileByUid.get(row.student_id)?.login_id;
+                if (!loginId) continue;
                 if (!marks[row.class_id]) marks[row.class_id] = {};
                 if (!marks[row.class_id][row.exam_id]) marks[row.class_id][row.exam_id] = {};
-                marks[row.class_id][row.exam_id][stuCode] = row.marks;
+                marks[row.class_id][row.exam_id][loginId] = row.marks;
             }
 
             const examSchedule = examRows.map((e) => ({
@@ -332,11 +301,21 @@ export const DataProvider = ({ children }) => {
                 .filter((p) => p.role === 'student')
                 .forEach((stu) => {
                     const deco = getDecorativeStudentData();
-                    const stuAttendanceRows = attendanceRows.filter((r) => r.student_id === stu.id);
+                    const stuAttendanceRows = attendanceRows
+                        .filter((r) => r.student_id === stu.id)
+                        .sort((a, b) => new Date(b.date) - new Date(a.date));
                     const attendanceBySubject = {};
+                    const attendanceHistory = [];
 
                     for (const row of stuAttendanceRows) {
                         const subj = classById.get(row.class_id)?.subject || row.class_id;
+                        attendanceHistory.push({
+                            id: row.id,
+                            date: row.date,
+                            classId: row.class_id,
+                            subject: subj,
+                            status: row.status
+                        });
                         if (!attendanceBySubject[subj]) {
                             attendanceBySubject[subj] = { present: 0, total: 0, percentage: 0 };
                         }
@@ -352,12 +331,14 @@ export const DataProvider = ({ children }) => {
 
                     const classSlots = timetable.filter((t) => t.classId === stu.class_id);
                     const enrolledClass = stu.class_id ? classById.get(stu.class_id) : null;
+                    const advisorProfile = enrolledClass?.teacher_id ? profileByUid.get(enrolledClass.teacher_id) : null;
                     const courses = enrolledClass
                         ? [
                             {
                                 code: enrolledClass.id,
                                 name: enrolledClass.subject,
-                                faculty: profileByUid.get(enrolledClass.teacher_id)?.login_id || 'FAC001',
+                                faculty: advisorProfile?.full_name || advisorProfile?.login_id || 'Faculty',
+                                facultyId: advisorProfile?.login_id || '',
                                 credits: 4,
                                 schedule: classSlots.length > 0
                                     ? `${classSlots.map((s) => s.day).join(', ')} ${enrolledClass.schedule_time || classSlots[0].time}`
@@ -388,12 +369,21 @@ export const DataProvider = ({ children }) => {
                         ? Number((realResults.reduce((sum, r) => sum + (r.marks / r.maxMarks) * 10, 0) / realResults.length).toFixed(2))
                         : null;
 
+                    const realNotifications = noticeRows.slice(0, 5).map((n) => ({
+                        id: n.id,
+                        title: n.title,
+                        message: n.content,
+                        date: n.created_at,
+                        type: 'info'
+                    }));
+
                     studentData[stu.login_id] = {
                         course: stu.course || 'Diploma in CS',
                         semester: stu.semester || '4th',
                         classId: stu.class_id || null,
                         subjects: stu.subjects || [],
                         attendance: attendanceBySubject,
+                        attendanceHistory,
                         courses,
                         exams: {
                             upcoming: examSchedule.filter((e) => e.is_published),
@@ -402,8 +392,20 @@ export const DataProvider = ({ children }) => {
                             cgpaHistory: deco.cgpaHistory
                         },
                         fees: deco.fees,
-                        notifications: deco.notifications,
-                        facultyGuide: deco.facultyGuide,
+                        notifications: realNotifications,
+                        facultyGuide: advisorProfile
+                            ? {
+                                name: advisorProfile.full_name,
+                                email: advisorProfile.email || '',
+                                office: enrolledClass?.room ? `CSE Dept · ${enrolledClass.room}` : 'CSE Department',
+                                hours: 'Mon-Fri, 3PM - 5PM'
+                            }
+                            : {
+                                name: 'CSE Department Office',
+                                email: 'hod.cse@ami.edu',
+                                office: 'CSE Block',
+                                hours: 'Mon-Fri, 10AM - 4PM'
+                            },
                         summerSemester: deco.summerSemester
                     };
                 });
@@ -416,14 +418,22 @@ export const DataProvider = ({ children }) => {
                     const deco = getDecorativeTeacherData();
                     const assignedClasses = classes
                         .filter((c) => c.teacher_id === teacher.id)
-                        .map((c) => ({
-                            id: c.id,
-                            name: c.name,
-                            subject: c.subject,
-                            students: (studentsByClass.get(c.id) || []).length,
-                            time: c.schedule_time || '10:00 AM',
-                            room: c.room || 'Lab 1'
-                        }));
+                        .map((c) => {
+                            const roster = (studentsByClass.get(c.id) || []).map((s) => ({
+                                id: s.login_id,
+                                name: s.full_name,
+                                email: s.email || ''
+                            }));
+                            return {
+                                id: c.id,
+                                name: c.name,
+                                subject: c.subject,
+                                students: roster.length,
+                                studentList: roster,
+                                time: c.schedule_time || '10:00 AM',
+                                room: c.room || 'Lab 1'
+                            };
+                        });
                     const classIds = new Set(assignedClasses.map((c) => c.id));
                     const teacherTimetable = timetable.filter((t) => classIds.has(t.classId));
 
@@ -431,7 +441,14 @@ export const DataProvider = ({ children }) => {
                         classes: assignedClasses,
                         timetable: teacherTimetable,
                         salary: deco.salary,
-                        exams: deco.exams
+                        exams: {
+                            invigilation: examSchedule.map((e) => ({ date: e.date, time: e.time, room: e.room })),
+                            evaluation: {
+                                pending: requestRows.filter((r) => r.teacher_id === teacher.id && r.status === 'Pending Teacher').length,
+                                completed: markRows.filter((m) => classIds.has(m.class_id)).length,
+                                subject: assignedClasses[0]?.subject || 'Assigned Courses'
+                            }
+                        }
                     };
                 });
 
@@ -661,7 +678,7 @@ export const DataProvider = ({ children }) => {
             const markedBy = metaRef.current.currentUid;
             const rows = classStudents.map((stu, idx) => {
                 const stuCode = `STU${classId}${String(idx + 1).padStart(3, '0')}`;
-                const status = attendanceMap[stuCode] || attendanceMap[stu.login_id] || 'Present';
+                const status = attendanceMap[stu.login_id] || attendanceMap[stuCode] || 'Present';
                 return {
                     class_id: classId,
                     date,
@@ -695,7 +712,7 @@ export const DataProvider = ({ children }) => {
             const rows = [];
             classStudents.forEach((stu, idx) => {
                 const stuCode = `STU${classId}${String(idx + 1).padStart(3, '0')}`;
-                const rawVal = marksMap[stuCode] ?? marksMap[stu.login_id];
+                const rawVal = marksMap[stu.login_id] ?? marksMap[stuCode];
                 if (rawVal !== undefined && rawVal !== '') {
                     rows.push({
                         class_id: classId,

@@ -14,18 +14,22 @@ import { ErrorMessage } from '../../components/ErrorBoundary';
  */
 const StudentProfile = () => {
     const { user } = useAuth();
-    const { data } = useData();
+    const { data, loading: dataLoading } = useData();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [profileData, setProfileData] = useState(null);
 
     useEffect(() => {
+        if (dataLoading && data.users.length === 0) {
+            setLoading(true);
+            return;
+        }
         try {
-            // Simulate data fetch
-            const userInfo = data.users.find(u => u.id === user.id);
-            const studentData = data.studentData[user.id];
+            setError(null);
+            const userInfo = data.users.find(u => u.id === user.id) || user;
+            const studentData = data.studentData[user.id] || {};
 
-            if (!userInfo || !studentData) {
+            if (!userInfo) {
                 throw new Error('Profile data not found');
             }
 
@@ -39,7 +43,7 @@ const StudentProfile = () => {
         } finally {
             setLoading(false);
         }
-    }, [user.id, data]);
+    }, [user, data, dataLoading]);
 
     if (loading) {
         return <LoadingSpinner text="Loading profile..." />;

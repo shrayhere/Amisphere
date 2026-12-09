@@ -16,6 +16,24 @@ const StudentFees = () => {
 
     const percentagePaid = fees.total > 0 ? Math.round((fees.paid / fees.total) * 100) : 0;
 
+    const handleDownloadReceipt = (payment) => {
+        const lines = [
+            'AMISPHERE — SAMPLE FEE RECEIPT',
+            `Student: ${user?.name} (${user?.id})`,
+            `Receipt No: ${payment.receipt}`,
+            `Date: ${payment.date}`,
+            `Amount Paid: INR ${payment.amount}`,
+            `Status: ${payment.status}`
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${payment.receipt}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
+
     return (
         <div className="space-y-6">
             {/* Header */}
@@ -74,13 +92,12 @@ const StudentFees = () => {
                             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 flex items-start gap-3 mt-4">
                                 <FaExclamationTriangle className="text-yellow-600 mt-0.5" />
                                 <div className="flex-1">
-                                    <h4 className="font-semibold text-yellow-900">Payment Due</h4>
+                                    <h4 className="font-semibold text-yellow-900">Sample Fee Schedule</h4>
                                     <p className="text-sm text-yellow-700">
-                                        Next payment of ₹{fees.pending.toLocaleString()} is due by{' '}
-                                        {new Date(fees.nextDueDate).toLocaleDateString()}
+                                        Sample installment of ₹{fees.pending.toLocaleString()} shown with due date{' '}
+                                        {new Date(fees.nextDueDate).toLocaleDateString()} (demo data only).
                                     </p>
                                 </div>
-                                <Button size="sm" variant="secondary">Pay Now</Button>
                             </div>
                         )}
                     </div>
@@ -115,7 +132,12 @@ const StudentFees = () => {
                                         </Badge>
                                     </TableCell>
                                     <TableCell>
-                                        <Button size="sm" variant="ghost" className="gap-2">
+                                        <Button
+                                            size="sm"
+                                            variant="ghost"
+                                            className="gap-2"
+                                            onClick={() => handleDownloadReceipt(payment)}
+                                        >
                                             <FaDownload /> Download
                                         </Button>
                                     </TableCell>

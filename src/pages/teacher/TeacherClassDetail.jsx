@@ -27,7 +27,6 @@ const AttendanceTab = ({ classId, date, setDate, initialData, onSave, students }
 
     const handleSave = () => {
         onSave(classId, date, attendanceMap);
-        alert(`Attendance for ${date} saved successfully!`);
     };
 
     const markAll = (status) => {
@@ -37,9 +36,10 @@ const AttendanceTab = ({ classId, date, setDate, initialData, onSave, students }
     };
 
     const stats = {
-        present: Object.values(attendanceMap).filter(s => s === 'Present').length,
-        absent: Object.values(attendanceMap).filter(s => s === 'Absent').length
+        present: students.filter((s) => (attendanceMap[s.id] || 'Present') === 'Present').length,
+        absent: students.filter((s) => attendanceMap[s.id] === 'Absent').length
     };
+    const pct = students.length > 0 ? Math.round((stats.present / students.length) * 100) : 0;
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -69,19 +69,20 @@ const AttendanceTab = ({ classId, date, setDate, initialData, onSave, students }
                                         {i + 1}
                                     </div>
                                     <div>
-                                        <p className="font-medium text-neutral-700">{student.name}</p>
-                                        <p className="text-[10px] text-neutral-400 font-mono">{student.id}</p>
+                                        <p className="font-medium text-neutral-700">{student.name} · <span className="font-mono text-xs text-neutral-500">{student.id}</span></p>
                                     </div>
                                 </div>
                                 <div className="flex gap-2">
                                     <button
                                         onClick={() => toggleStatus(student.id, 'Present')}
+                                        aria-label={`Mark ${student.name} Present`}
                                         className={`p-2 rounded-full transition-all ${status === 'Present' ? 'bg-green-100 text-green-600 ring-2 ring-green-500/20' : 'bg-neutral-50 text-neutral-300 hover:bg-green-50 hover:text-green-400'}`}
                                     >
                                         <FaCheckCircle className="text-lg" />
                                     </button>
                                     <button
                                         onClick={() => toggleStatus(student.id, 'Absent')}
+                                        aria-label={`Mark ${student.name} Absent`}
                                         className={`p-2 rounded-full transition-all ${status === 'Absent' ? 'bg-red-100 text-red-600 ring-2 ring-red-500/20' : 'bg-neutral-50 text-neutral-300 hover:bg-red-50 hover:text-red-400'}`}
                                     >
                                         <FaTimesCircle className="text-lg" />
@@ -114,12 +115,12 @@ const AttendanceTab = ({ classId, date, setDate, initialData, onSave, students }
                     <div className="mt-4 pt-4 border-t border-gray-100">
                         <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
                             <div
-                                style={{ width: `${(stats.present / students.length) * 100}%` }}
+                                style={{ width: `${pct}%` }}
                                 className="h-full bg-green-500 transition-all duration-500"
                             />
                         </div>
                         <p className="text-center text-xs text-gray-400 mt-2">
-                            Attendance Rate: {Math.round((stats.present / students.length) * 100)}%
+                            Attendance Rate: {pct}%
                         </p>
                     </div>
                 </div>
@@ -128,27 +129,37 @@ const AttendanceTab = ({ classId, date, setDate, initialData, onSave, students }
     );
 };
 
-const MarksTab = ({ classId, students, initialMarks, onSave }) => {
-    const [marks, setMarks] = useState(initialMarks || {});
+const ASSESSMENT_OPTIONS = ['Internal-Assessment-1', 'Mid-Term-Quiz', 'Lab-Evaluation-1'];
+
+const MarksTab = ({ classId, students, marksByExam, onSave }) => {
+    const [examId, setExamId] = useState(ASSESSMENT_OPTIONS[0]);
+    const [marks, setMarks] = useState(marksByExam?.[ASSESSMENT_OPTIONS[0]] || {});
 
     useEffect(() => {
-        setMarks(initialMarks || {});
-    }, [initialMarks]);
+        setMarks(marksByExam?.[examId] || {});
+    }, [marksByExam, examId]);
 
     const handleMarkChange = (studentId, value) => {
         setMarks(prev => ({ ...prev, [studentId]: value }));
     };
 
     const handleSave = () => {
-        onSave(classId, 'Internal-Assessment-1', marks);
-        alert('Marks saved successfully!');
+        onSave(classId, examId, marks);
     };
 
     return (
         <div className="bg-white p-6 rounded-2xl border border-neutral-200 shadow-sm space-y-6">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
                 <h3 className="font-bold text-lg">Internal Marks Entry</h3>
-                <span className="text-xs bg-indigo-50 text-indigo-700 px-2 py-1 rounded border border-indigo-100">Mid-Term Assessment</span>
+                <select
+                    value={examId}
+                    onChange={(e) => setExamId(e.target.value)}
+                    className="text-xs bg-indigo-50 text-indigo-700 font-semibold px-3 py-1.5 rounded-lg border border-indigo-200 outline-none"
+                >
+                    {ASSESSMENT_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                </select>
             </div>
 
             <div className="overflow-x-auto">
@@ -215,11 +226,10 @@ const TeacherClassDetail = () => {
         return <div className="p-8 text-center">Class not found. <button onClick={() => navigate('/teacher')} className="text-blue-600">Go Back</button></div>;
     }
 
-    // Mock Students (Deterministic based on class size)
-    const selectedClassStudents = Array.from({ length: selectedClass.students }, (_, i) => ({
-        id: `STU${selectedClass.id}${String(i + 1).padStart(3, '0')}`,
-        name: `Student ${i + 1}`
-    }));
+    // Real enrolled students from Supabase `profiles` for this class
+    const selectedClassStudents = (data.users || [])
+        .filter((u) => u.role === 'student' && u.classId === selectedClass.id)
+        .sort((a, b) => a.id.localeCompare(b.id));
 
     const renderOverview = () => (
         <div className="space-y-6">
@@ -291,6 +301,7 @@ const TeacherClassDetail = () => {
             <div className="bg-white p-4 rounded-2xl border border-neutral-200 shadow-sm flex items-center gap-4">
                 <button
                     onClick={() => navigate('/teacher')}
+                    aria-label="Back to teacher dashboard"
                     className="p-3 rounded-xl hover:bg-neutral-100 text-neutral-500 transition border border-transparent hover:border-neutral-200"
                 >
                     <FaArrowLeft />
@@ -338,7 +349,7 @@ const TeacherClassDetail = () => {
                     <MarksTab
                         classId={selectedClass.id}
                         students={selectedClassStudents}
-                        initialMarks={data.marks?.[selectedClass.id]?.['Internal-Assessment-1']}
+                        marksByExam={data.marks?.[selectedClass.id]}
                         onSave={updateMarks}
                     />
                 )}

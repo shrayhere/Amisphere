@@ -87,7 +87,7 @@ const TeacherRequests = () => {
                             <div key={req.id} className="border border-dark-700 rounded-lg p-4 hover:shadow-md transition-shadow bg-dark-800/50">
                                 <div className="flex items-start justify-between mb-3">
                                     <div>
-                                        <h4 className="font-semibold text-text-primary">{req.fromName}</h4>
+                                        <h4 className="font-semibold text-text-primary">{req.fromName} · <span className="font-mono text-xs text-text-muted">{req.fromId}</span></h4>
                                         <p className="text-sm text-text-muted">{req.type}</p>
                                     </div>
                                     <Badge variant={
@@ -137,7 +137,7 @@ const TeacherRequests = () => {
                     <h3 className="text-xl font-bold text-text-primary mb-6">Review Request</h3>
                     <div className="space-y-4">
                         <div>
-                            <h4 className="font-semibold text-text-primary mb-1">{selectedRequest.fromName}</h4>
+                            <h4 className="font-semibold text-text-primary mb-1">{selectedRequest.fromName} · <span className="font-mono text-xs text-text-muted">{selectedRequest.fromId}</span></h4>
                             <p className="text-sm text-text-muted">{selectedRequest.type}</p>
                         </div>
                         <div className="bg-dark-800 rounded-lg p-4">

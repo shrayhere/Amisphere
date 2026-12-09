@@ -100,12 +100,7 @@ const NotificationDropdown = ({ className = '' }) => {
 
     const handleViewAll = () => {
         setIsOpen(false);
-        if (user.role === 'teacher') {
-            navigate('/teacher/notices');
-        } else {
-            // Navigate to appropriate notices page
-            console.log('Navigate to notices');
-        }
+        navigate(`/${user.role}/notices`);
     };
 
     return (
@@ -113,6 +108,7 @@ const NotificationDropdown = ({ className = '' }) => {
             {/* Bell Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
+                aria-label="Notifications"
                 className="relative p-2.5 bg-dark-800 rounded-xl hover:bg-dark-700 transition-colors group"
             >
                 <FaBell className="text-text-secondary group-hover:text-accent-gold transition-colors" />

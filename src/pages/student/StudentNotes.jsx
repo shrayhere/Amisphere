@@ -4,7 +4,7 @@ import { useData } from '../../context/DataContext';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/Card';
 import { Badge } from '../../components/Badge';
 import EmptyState from '../../components/EmptyState';
-import { FaBookOpen, FaFilePdf, FaExternalLinkAlt } from 'react-icons/fa';
+import { FaBookOpen, FaFilePdf, FaExternalLinkAlt, FaDownload } from 'react-icons/fa';
 import { format } from 'date-fns';
 
 const StudentNotes = () => {
@@ -34,6 +34,26 @@ const StudentNotes = () => {
         : publishedNotes.filter((n) => n.subject === selectedSubject);
 
     const isHttpUrl = (val) => typeof val === 'string' && /^https?:\/\//i.test(val.trim());
+
+    const handleDownloadNote = (note) => {
+        const contentObj = typeof note.content === 'object' && note.content !== null ? note.content : null;
+        const lines = [
+            `${note.subject} — ${note.topic}`,
+            `Author: ${note.authorId}`,
+            `Date: ${format(new Date(note.date), 'MMM dd, yyyy')}`,
+            '',
+            contentObj ? (contentObj.summary || '') : String(note.content || ''),
+            ...(contentObj?.points?.length ? ['', 'Key Takeaways:', ...contentObj.points.map((p, i) => `${i + 1}. ${p}`)] : []),
+            ...(contentObj?.questions?.length ? ['', 'Practice Questions:', ...contentObj.questions.map((q, i) => `Q${i + 1}: ${q}`)] : [])
+        ];
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(note.topic || 'notes').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+    };
 
     return (
         <div className="space-y-6">
@@ -96,22 +116,31 @@ const StudentNotes = () => {
                                             <CardTitle className="text-lg">{note.topic}</CardTitle>
                                         </div>
 
-                                        {fileLink && (
-                                            isHttpUrl(fileLink) ? (
-                                                <a
-                                                    href={fileLink}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition-colors w-fit"
-                                                >
-                                                    <FaFilePdf /> Open Material <FaExternalLinkAlt size={10} />
-                                                </a>
-                                            ) : (
-                                                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-100 text-neutral-700 text-xs font-medium w-fit">
-                                                    <FaFilePdf className="text-red-500" /> {fileLink}
-                                                </span>
-                                            )
-                                        )}
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {fileLink && (
+                                                isHttpUrl(fileLink) ? (
+                                                    <a
+                                                        href={fileLink}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold transition-colors w-fit"
+                                                    >
+                                                        <FaFilePdf /> Open Material <FaExternalLinkAlt size={10} />
+                                                    </a>
+                                                ) : (
+                                                    <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-neutral-100 text-neutral-700 text-xs font-medium w-fit">
+                                                        <FaFilePdf className="text-red-500" /> {fileLink}
+                                                    </span>
+                                                )
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDownloadNote(note)}
+                                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white hover:bg-black text-xs font-semibold transition-colors"
+                                            >
+                                                <FaDownload size={10} /> Download
+                                            </button>
+                                        </div>
                                     </div>
                                 </CardHeader>
                                 <CardContent className="space-y-4">

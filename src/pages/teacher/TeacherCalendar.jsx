@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { FaCalendarAlt, FaSync, FaCheckCircle, FaGoogle } from 'react-icons/fa';
+import { FaCalendarAlt, FaDownload, FaCheckCircle } from 'react-icons/fa';
+import { toast } from 'react-toastify';
 import Calendar from 'react-calendar';
 import 'react-calendar/dist/Calendar.css'; // Assuming standard CSS availability or we style it manually
 import { format } from 'date-fns';
@@ -38,13 +39,29 @@ const TeacherCalendar = () => {
         return dayEvents;
     };
 
-    const handleSync = () => {
-        setIsSyncing(true);
-        setTimeout(() => {
-            setIsSyncing(false);
-            setSynced(true);
-            alert('Synced successfully with Google Calendar!');
-        }, 1500);
+    const handleExportIcs = () => {
+        const lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Amisphere//Academic Calendar//EN',
+            ...exams.flatMap((e) => [
+                'BEGIN:VEVENT',
+                `SUMMARY:Exam: ${e.subject}`,
+                `LOCATION:${e.room}`,
+                `DTSTART:${String(e.date).replace(/-/g, '')}T100000`,
+                'END:VEVENT'
+            ]),
+            'END:VCALENDAR'
+        ];
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'amisphere-schedule.ics';
+        a.click();
+        URL.revokeObjectURL(url);
+        setSynced(true);
+        toast.success('Schedule exported as .ics file!');
     };
 
     return (
@@ -54,16 +71,15 @@ const TeacherCalendar = () => {
                 <div className="flex justify-between items-center mb-6">
                     <h1 className="text-2xl font-bold text-neutral-900">Academic Calendar</h1>
                     <button
-                        onClick={handleSync}
-                        disabled={isSyncing || synced}
+                        onClick={handleExportIcs}
                         className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold transition
                             ${synced
-                                ? 'bg-green-100 text-green-700 cursor-default'
+                                ? 'bg-green-100 text-green-700'
                                 : 'bg-white border border-neutral-200 text-neutral-600 hover:bg-neutral-50'
                             }`}
                     >
-                        {isSyncing ? <FaSync className="animate-spin" /> : synced ? <FaCheckCircle /> : <FaGoogle />}
-                        {isSyncing ? 'Syncing...' : synced ? 'Synced' : 'Sync Google Calendar'}
+                        {synced ? <FaCheckCircle /> : <FaDownload />}
+                        {synced ? 'Exported (.ics)' : 'Export Schedule (.ics)'}
                     </button>
                 </div>
 

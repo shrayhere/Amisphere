@@ -13,18 +13,22 @@ import { ErrorMessage } from '../../components/ErrorBoundary';
  */
 const TeacherProfile = () => {
     const { user } = useAuth();
-    const { data } = useData();
+    const { data, loading: dataLoading } = useData();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [profileData, setProfileData] = useState(null);
 
     useEffect(() => {
+        if (dataLoading && data.users.length === 0) {
+            setLoading(true);
+            return;
+        }
         try {
-            // Simulate data fetch
-            const userInfo = data.users.find(u => u.id === user.id);
-            const teacherData = data.teacherData[user.id];
+            setError(null);
+            const userInfo = data.users.find(u => u.id === user.id) || user;
+            const teacherData = data.teacherData[user.id] || {};
 
-            if (!userInfo || !teacherData) {
+            if (!userInfo) {
                 throw new Error('Profile data not found');
             }
 
@@ -38,7 +42,7 @@ const TeacherProfile = () => {
         } finally {
             setLoading(false);
         }
-    }, [user.id, data]);
+    }, [user, data, dataLoading]);
 
     if (loading) {
         return <LoadingSpinner text="Loading profile..." />;
@@ -130,7 +134,9 @@ const TeacherProfile = () => {
                         </div>
                         <div>
                             <p className="text-xs text-text-muted">Subject</p>
-                            <p className="text-sm font-semibold text-text-primary">{profileData.subjects}</p>
+                            <p className="text-sm font-semibold text-text-primary">
+                                {Array.isArray(profileData.subjects) ? profileData.subjects.join(', ') : profileData.subjects}
+                            </p>
                         </div>
                     </div>
                 </div>

@@ -55,11 +55,8 @@ const HODApprovals = () => {
                             <div key={req.id} className="border border-dark-700 rounded-lg p-4 hover:shadow-md transition-shadow bg-dark-800/50">
                                 <div className="flex items-start justify-between mb-3">
                                     <div>
-                                        <h4 className="font-semibold text-text-primary">{req.fromName}</h4>
+                                        <h4 className="font-semibold text-text-primary">{req.fromName} · <span className="font-mono text-xs text-text-muted">{req.fromId}</span></h4>
                                         <p className="text-sm text-text-muted">{req.type}</p>
-                                        <p className="text-xs text-text-muted mt-1">
-                                            Student ID: {req.fromId}
-                                        </p>
                                     </div>
                                     <Badge variant={
                                         req.status === 'Approved' ? 'success' :
@@ -109,7 +106,7 @@ const HODApprovals = () => {
                     <h3 className="text-xl font-bold text-text-primary mb-6">Final Approval</h3>
                     <div className="space-y-4">
                         <div className="bg-dark-800 p-4 rounded-lg">
-                            <h4 className="font-semibold text-text-primary mb-1">{selectedRequest.fromName}</h4>
+                            <h4 className="font-semibold text-text-primary mb-1">{selectedRequest.fromName} · <span className="font-mono text-xs text-text-muted">{selectedRequest.fromId}</span></h4>
                             <p className="text-sm text-text-muted mb-3">{selectedRequest.type}</p>
                             <p className="text-sm text-text-secondary">{selectedRequest.content}</p>
                             {selectedRequest.teacherComment && (

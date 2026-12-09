@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 /**
@@ -21,6 +21,8 @@ const Input = ({
 }) => {
     const [showPassword, setShowPassword] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
+    const autoId = useId();
+    const inputId = props.id || autoId;
 
     const isPassword = type === 'password';
     const inputType = isPassword && showPassword ? 'text' : type;
@@ -38,6 +40,7 @@ const Input = ({
             {/* Label */}
             {label && (
                 <label
+                    htmlFor={inputId}
                     className={`block text-sm font-medium mb-2 transition-colors ${error ? 'text-danger' : success ? 'text-success' : 'text-text-secondary'
                         }`}
                 >
@@ -56,6 +59,7 @@ const Input = ({
 
                 {/* Input Field */}
                 <input
+                    id={inputId}
                     type={inputType}
                     value={value}
                     onChange={onChange}
@@ -82,6 +86,7 @@ const Input = ({
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-primary transition-colors"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
                         tabIndex={-1}
                     >
                         {showPassword ? <FaEyeSlash className="w-5 h-5" /> : <FaEye className="w-5 h-5" />}

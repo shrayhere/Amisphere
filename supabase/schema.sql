@@ -282,6 +282,7 @@ CREATE POLICY "Read notices by role"
             public.get_my_role() = 'teacher'
             AND (
                 author_id = auth.uid()
+                OR 'ALL' = ANY(notices.target_classes)
                 OR EXISTS (
                     SELECT 1 FROM public.classes c
                     WHERE c.teacher_id = auth.uid() AND c.id = ANY(notices.target_classes)
@@ -588,9 +589,11 @@ BEGIN
 
     INSERT INTO public.exams (id, subject, date, time, room, is_published)
     VALUES
-        ('00000000-0000-4000-8000-000000000201', 'Java Programming', '2026-05-10', '10:00 AM', 'Exam Hall A', true),
-        ('00000000-0000-4000-8000-000000000202', 'Web Technologies', '2026-05-12', '10:00 AM', 'Exam Hall B', true),
-        ('00000000-0000-4000-8000-000000000203', 'Data Structures', '2026-05-15', '02:00 PM', 'Exam Hall A', false)
+        ('00000000-0000-4000-8000-000000000201', 'Data Structures', '2027-01-18', '10:00 AM', 'Exam Hall A', true),
+        ('00000000-0000-4000-8000-000000000202', 'Web Technologies', '2027-01-25', '10:00 AM', 'Exam Hall B', true),
+        ('00000000-0000-4000-8000-000000000203', 'Java Programming', '2027-02-04', '02:00 PM', 'Exam Hall A', true),
+        ('00000000-0000-4000-8000-000000000204', 'Python Programming', '2027-02-15', '10:00 AM', 'Exam Hall C', true),
+        ('00000000-0000-4000-8000-000000000205', 'Database Management Systems', '2027-03-02', '02:00 PM', 'Exam Hall B', false)
     ON CONFLICT (id) DO UPDATE SET
         subject = EXCLUDED.subject,
         date = EXCLUDED.date,
@@ -602,3 +605,21 @@ $$;
 
 REVOKE ALL ON FUNCTION public.reset_demo_data() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.reset_demo_data() TO authenticated;
+
+-- ============================================================================
+-- Daily AI Note Generation Quota (max 10/day per teacher, written by Edge Function)
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS public.note_generations (
+    teacher_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    day date NOT NULL DEFAULT CURRENT_DATE,
+    count integer NOT NULL DEFAULT 0,
+    PRIMARY KEY (teacher_id, day)
+);
+
+ALTER TABLE public.note_generations ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Teachers read own AI usage" ON public.note_generations;
+CREATE POLICY "Teachers read own AI usage"
+    ON public.note_generations FOR SELECT
+    TO authenticated
+    USING (teacher_id = auth.uid());

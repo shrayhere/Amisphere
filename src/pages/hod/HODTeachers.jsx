@@ -8,10 +8,14 @@ const HODTeachers = () => {
     const teachers = data.users.filter(u => u.role === 'teacher');
     const [selectedTeacher, setSelectedTeacher] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [designationFilter, setDesignationFilter] = useState('All');
+
+    const designations = ['All', ...new Set(teachers.map((t) => t.designation).filter(Boolean))];
 
     const filteredTeachers = teachers.filter(t =>
-        t.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.department.toLowerCase().includes(searchTerm.toLowerCase())
+        (designationFilter === 'All' || t.designation === designationFilter)
+        && (t.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (t.department || '').toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
     return (
@@ -32,12 +36,16 @@ const HODTeachers = () => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                         />
                     </div>
-                    <button className="px-4 py-2 border border-neutral-200 rounded-lg hover:bg-neutral-50 flex items-center gap-2 text-neutral-600">
-                        <FaFilter size={14} /> Filter
-                    </button>
-                    <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 shadow-lg shadow-indigo-200 font-medium">
-                        + Add New
-                    </button>
+                    <select
+                        value={designationFilter}
+                        onChange={(e) => setDesignationFilter(e.target.value)}
+                        aria-label="Filter by designation"
+                        className="px-3 py-2 border border-neutral-200 rounded-lg bg-white text-sm text-neutral-700 outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                        {designations.map((d) => (
+                            <option key={d} value={d}>{d}</option>
+                        ))}
+                    </select>
                 </div>
             </div>
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { StatCard } from '../../components/StatCard';
@@ -13,6 +14,7 @@ import { format } from 'date-fns';
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
 const StudentDashboard = () => {
+    const navigate = useNavigate();
     const { user } = useAuth();
     const { data } = useData();
     const [showAllNotices, setShowAllNotices] = useState(false);
@@ -188,7 +190,10 @@ const StudentDashboard = () => {
                             <p className="text-xs text-indigo-200 mt-1">{facultyGuide.email}</p>
                             <p className="text-xs text-indigo-200 mt-1">{facultyGuide.office}</p>
                         </div>
-                        <button className="w-full py-2 bg-white text-indigo-600 font-semibold rounded-lg text-sm hover:bg-indigo-50 transition-colors">
+                        <button
+                            onClick={() => navigate('/student/support')}
+                            className="w-full py-2 bg-white text-indigo-600 font-semibold rounded-lg text-sm hover:bg-indigo-50 transition-colors"
+                        >
                             Contact Advisor
                         </button>
                     </div>
@@ -226,9 +231,14 @@ const StudentDashboard = () => {
 
                     {/* Summer Semester */}
                     <div className="bg-orange-50 rounded-2xl border border-orange-100 p-6">
-                        <h3 className="font-bold text-orange-800 mb-2 flex items-center gap-2">
-                            <FaSun className="text-orange-500" /> Summer Semester
-                        </h3>
+                        <div className="flex items-center justify-between mb-2">
+                            <h3 className="font-bold text-orange-800 flex items-center gap-2">
+                                <FaSun className="text-orange-500" /> Summer Semester
+                            </h3>
+                            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white text-orange-700 border border-orange-200">
+                                Sample data
+                            </span>
+                        </div>
                         {summerSemester.eligible ? (
                             <>
                                 <p className="text-sm text-orange-700 mb-4">You are eligible for summer courses. Enhance your credits!</p>
@@ -239,8 +249,11 @@ const StudentDashboard = () => {
                                         </div>
                                     ))}
                                 </div>
-                                <button className="w-full py-2 bg-orange-500 text-white font-semibold rounded-lg text-sm hover:bg-orange-600 transition-colors shadow-sm shadow-orange-200">
-                                    View Details & Apply
+                                <button
+                                    onClick={() => navigate('/student/courses')}
+                                    className="w-full py-2 bg-orange-500 text-white font-semibold rounded-lg text-sm hover:bg-orange-600 transition-colors shadow-sm shadow-orange-200"
+                                >
+                                    View Courses
                                 </button>
                             </>
                         ) : (

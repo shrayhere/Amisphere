@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaUser, FaCog, FaSignOutAlt, FaUserCircle } from 'react-icons/fa';
+import { FaUser, FaSignOutAlt, FaUserCircle } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -28,12 +28,6 @@ const ProfileDropdown = ({ className = '' }) => {
     const handleViewProfile = () => {
         setIsOpen(false);
         navigate(`/${user.role}/profile`);
-    };
-
-    const handleSettings = () => {
-        setIsOpen(false);
-        // Navigate to settings page (future feature)
-        console.log('Navigate to settings');
     };
 
     const handleLogout = () => {
@@ -73,6 +67,7 @@ const ProfileDropdown = ({ className = '' }) => {
             {/* Profile Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
+                aria-label="Profile menu"
                 className="p-2.5 bg-dark-800 rounded-xl hover:bg-dark-700 transition-colors group"
             >
                 <FaUserCircle className="text-xl text-text-secondary group-hover:text-accent-gold transition-colors" />
@@ -107,14 +102,6 @@ const ProfileDropdown = ({ className = '' }) => {
                         >
                             <FaUser className="text-text-muted" />
                             <span className="text-sm text-text-primary font-medium">View Profile</span>
-                        </button>
-
-                        <button
-                            onClick={handleSettings}
-                            className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-dark-800 transition-colors text-left"
-                        >
-                            <FaCog className="text-text-muted" />
-                            <span className="text-sm text-text-primary font-medium">Settings</span>
                         </button>
                     </div>
 

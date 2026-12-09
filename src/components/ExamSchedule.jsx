@@ -134,7 +134,7 @@ const ExamSchedule = ({ exams = [], isPublished, onPublish, onSave, onDelete, on
                                 </td>
                                 <td className="px-6 py-4 text-right">
                                     <div className="flex justify-end gap-2">
-                                        <button onClick={handleAddClick} className="text-green-600 hover:text-green-800"><FaSave size={18} /></button>
+                                        <button onClick={handleAddClick} aria-label="Save new exam" className="text-green-600 hover:text-green-800"><FaSave size={18} /></button>
                                         <button onClick={() => setIsAdding(false)} className="text-red-500 hover:text-red-700">Cancel</button>
                                     </div>
                                 </td>
@@ -185,7 +185,7 @@ const ExamSchedule = ({ exams = [], isPublished, onPublish, onSave, onDelete, on
                                         </td>
                                         <td className="px-6 py-4 text-right">
                                             <div className="flex justify-end gap-2">
-                                                <button onClick={handleSaveClick} className="text-green-600 hover:text-green-800"><FaSave /></button>
+                                                <button onClick={handleSaveClick} aria-label="Save exam" className="text-green-600 hover:text-green-800"><FaSave /></button>
                                                 <button onClick={() => setEditingId(null)} className="text-neutral-500 hover:text-neutral-700">Cancel</button>
                                             </div>
                                         </td>
@@ -203,8 +203,8 @@ const ExamSchedule = ({ exams = [], isPublished, onPublish, onSave, onDelete, on
                                         {canEdit && (
                                             <td className="px-6 py-4 text-right">
                                                 <div className="flex justify-end gap-3 text-neutral-400">
-                                                    <button onClick={() => handleEditClick(exam)} className="hover:text-indigo-600 transition-colors"><FaEdit /></button>
-                                                    <button onClick={() => onDelete(exam.id)} className="hover:text-red-500 transition-colors"><FaTrash /></button>
+                                                    <button onClick={() => handleEditClick(exam)} aria-label={`Edit ${exam.subject} exam`} className="hover:text-indigo-600 transition-colors"><FaEdit /></button>
+                                                    <button onClick={() => onDelete(exam.id)} aria-label={`Delete ${exam.subject} exam`} className="hover:text-red-500 transition-colors"><FaTrash /></button>
                                                 </div>
                                             </td>
                                         )}

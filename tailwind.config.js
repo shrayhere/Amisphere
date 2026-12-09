@@ -17,7 +17,7 @@ export default {
                     600: '#4b5563',
                     500: '#6b7280',
                 },
-                // Accent colors - Amity gold/yellow branding
+                // Accent colors - Gold/yellow branding
                 accent: {
                     gold: '#fbbf24',
                     'gold-dark': '#f59e0b',

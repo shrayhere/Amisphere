@@ -102,13 +102,20 @@ const SearchBar = ({ className = '' }) => {
         setIsOpen(false);
 
         if (type === 'user') {
-            // Navigate to user profile or details
-            console.log('Navigate to user:', item);
+            if (user.role === 'hod') {
+                navigate(item.role === 'teacher' ? '/hod/teachers' : '/hod/classes');
+            } else if (user.role === 'teacher') {
+                navigate('/teacher/classes');
+            } else {
+                navigate('/student/courses');
+            }
         } else if (type === 'course') {
-            // Navigate to course details
-            console.log('Navigate to course:', item);
+            if (user.role === 'teacher') {
+                navigate(`/teacher/classes/${item.id}`);
+            } else {
+                navigate('/student/courses');
+            }
         } else if (type === 'notice') {
-            // Navigate to notices page
             navigate(`/${user.role}/notices`);
         }
     };

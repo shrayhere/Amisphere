@@ -13,15 +13,19 @@ import { ErrorMessage } from '../../components/ErrorBoundary';
  */
 const HODProfile = () => {
     const { user } = useAuth();
-    const { data } = useData();
+    const { data, loading: dataLoading } = useData();
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [profileData, setProfileData] = useState(null);
 
     useEffect(() => {
+        if (dataLoading && data.users.length === 0) {
+            setLoading(true);
+            return;
+        }
         try {
-            // Simulate data fetch
-            const userInfo = data.users.find(u => u.id === user.id);
+            setError(null);
+            const userInfo = data.users.find(u => u.id === user.id) || user;
 
             if (!userInfo) {
                 throw new Error('Profile data not found');
@@ -32,15 +36,17 @@ const HODProfile = () => {
                 u.role === 'teacher' && u.department === userInfo.department
             );
             const departmentStudents = data.users.filter(u =>
-                u.role === 'student' && u.department === userInfo.department
+                u.role === 'student'
             );
+            const pendingCount = (data.requests || []).filter(r => r.status.includes('Pending')).length
+                + (data.hodRequests || []).filter(r => (r.status || '').toLowerCase() === 'pending').length;
 
             setProfileData({
                 ...userInfo,
                 stats: {
                     totalTeachers: departmentTeachers.length,
                     totalStudents: departmentStudents.length,
-                    pendingRequests: data.hodRequests?.filter(r => r.status === 'pending').length || 0,
+                    pendingRequests: pendingCount,
                 }
             });
         } catch (err) {
@@ -49,7 +55,7 @@ const HODProfile = () => {
         } finally {
             setLoading(false);
         }
-    }, [user.id, data]);
+    }, [user, data, dataLoading]);
 
     if (loading) {
         return <LoadingSpinner text="Loading profile..." />;

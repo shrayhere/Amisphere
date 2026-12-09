@@ -50,13 +50,13 @@ const LoginPage = () => {
         <div className="min-h-screen flex bg-dark-950 font-sans">
             {/* Left Side - Campus Portal Hero */}
             <div className="hidden lg:flex w-1/2 relative overflow-hidden">
-                {/* Background Image */}
-                <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{
-                        backgroundImage: "url('https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&auto=format&fit=crop&w=1986&q=80')",
-                    }}
-                />
+                    {/* Background Image */}
+                    <div
+                        className="absolute inset-0 bg-cover bg-center"
+                        style={{
+                            backgroundImage: "url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1080&q=70&fm=webp')",
+                        }}
+                    />
 
                 {/* Dark Gradient Overlay for Depth */}
                 <div className="absolute inset-0 bg-gradient-to-br from-dark-900/95 via-dark-850/90 to-dark-900/95" />
@@ -74,7 +74,7 @@ const LoginPage = () => {
                     </div>
 
                     {/* Heading */}
-                    <h1 className="text-6xl font-bold mb-6 tracking-tight leading-tight">
+                    <h1 className="text-5xl xl:text-6xl font-bold mb-6 tracking-tight leading-tight text-text-primary">
                         Welcome to <span className="gradient-text-gold">Amisphere</span>
                     </h1>
 
@@ -212,16 +212,16 @@ const LoginPage = () => {
                                 error={error && !password ? 'Password is required' : ''}
                             />
 
-                            {/* Remember Me & Forgot Password */}
-                            <div className="flex items-center justify-between">
+                            {/* Remember Me & Demo Hint */}
+                            <div className="flex items-center justify-between gap-2">
                                 <Toggle
                                     checked={rememberMe}
                                     onChange={(e) => setRememberMe(e.target.checked)}
                                     label="Remember me"
                                 />
-                                <a href="#" className="text-sm text-accent-gold hover:text-accent-gold-dark transition-colors">
-                                    Forgot Password?
-                                </a>
+                                <span className="text-xs text-text-muted">
+                                    Demo password: <code className="text-accent-gold">Amisphere@2026</code>
+                                </span>
                             </div>
 
                             {/* Error Message */}
